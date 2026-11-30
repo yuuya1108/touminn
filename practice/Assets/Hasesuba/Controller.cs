@@ -51,6 +51,9 @@ public class Controller : MonoBehaviour
 
     public ParticleSystem respawnDust;
 
+    // スピードアップエフェクト
+    public ParticleSystem speedUpEffect;
+
     //歩く音
     public AudioClip walksound;
     public AudioSource stepSource;
@@ -122,6 +125,10 @@ public class Controller : MonoBehaviour
             {
                 Physics2D.IgnoreCollision(myCollider, enemyCollider);
             }
+        }
+        if (speedUpEffect != null)
+        {
+            speedUpEffect.Stop();
         }
     }
 
@@ -938,6 +945,12 @@ public class Controller : MonoBehaviour
         speed *= 1.5f;
         jumpForwardSpeed *= 1.5f;
 
+        // エフェクト再生
+        if (speedUpEffect != null)
+        {
+            speedUpEffect.Play();
+        }
+
         // 今回のスピードアップ番号を保存
         int myVersion = ++speedUpVersion;
 
@@ -952,6 +965,12 @@ public class Controller : MonoBehaviour
         jumpForwardSpeed = originalJumpForwardSpeed;
 
         hasSpeedUpItem = false;
+
+        // エフェクト停止
+        if (speedUpEffect != null)
+        {
+            speedUpEffect.Stop();
+        }
     }
 
     void SetWalking(bool walking)
