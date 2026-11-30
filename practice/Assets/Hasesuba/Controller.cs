@@ -51,6 +51,13 @@ public class Controller : MonoBehaviour
 
     public ParticleSystem respawnDust;
 
+    //•à‚­‰¹
+    public AudioClip walksound;
+    public AudioSource stepSource;
+    public float stepInterval = 0.3f;   // ‘«‰¹‚ÌŠÔŠu(•b)
+    private float stepTimer = 0f;
+    public float stepLength = 0.15f;
+
     //ƒWƒƒƒ“ƒv‰¹
     public AudioClip jumpsound;
 
@@ -171,6 +178,7 @@ public class Controller : MonoBehaviour
         // =========================
         if (isAttackLocked && !isDead && !isKnockback)
         {
+            SetWalking(false);
             if (!isGrounded)
             {
                 float moveX = jumpBlocked
@@ -252,6 +260,10 @@ public class Controller : MonoBehaviour
                 // ‘Šè‚É‹ß‚Ã‚­‚Æ‚«‚¾‚¯©‘R‚ÉŒ¸‘¬
                 moveSpeed = LimitMovement(moveSpeed);
 
+                bool walking = Mathf.Abs(moveSpeed) > 0.1f;
+                SetWalking(walking);
+                PlayStepSound(walking);
+
                 rb.linearVelocity = new Vector2(
                moveSpeed,
                rb.linearVelocity.y
@@ -259,6 +271,9 @@ public class Controller : MonoBehaviour
             }
             else //‹ó’†
             {
+                SetWalking(false);
+                PlayStepSound(false);
+
                 if (jumpBlocked)
                 {
                     rb.linearVelocity = new Vector2(
@@ -937,6 +952,40 @@ public class Controller : MonoBehaviour
         jumpForwardSpeed = originalJumpForwardSpeed;
 
         hasSpeedUpItem = false;
+    }
+
+    void SetWalking(bool walking)
+    {
+        if (animator != null && !player2)
+            animator.SetBool("isWalking", walking);
+    }
+
+    void PlayStepSound(bool walking)
+    {
+        if (stepSource == null) return;
+
+        // š‚±‚±‚©‚ç’Ç‰Á(w’è‚Ì’·‚³‚ğ’´‚¦‚½‚ç~‚ß‚é)
+        if (stepSource.isPlaying && stepSource.time >= stepLength)
+            stepSource.Stop();
+        // š‚±‚±‚Ü‚Å’Ç‰Á
+
+        // ~‚Ü‚Á‚½‚ç‘«‰¹‚ğ~‚ß‚é
+        if (!walking)
+        {
+            stepTimer = 0f;
+            if (stepSource.isPlaying) stepSource.Stop();
+            return;
+        }
+
+        stepTimer -= Time.deltaTime;
+
+        if (stepTimer <= 0f)
+        {
+            stepSource.clip = walksound;
+            stepSource.volume = 0.6f;
+            stepSource.Play();
+            stepTimer = stepInterval;
+        }
     }
 
     //U‚èŒü‚«

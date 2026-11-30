@@ -5532,7 +5532,7 @@ Transform:
   m_GameObject: {fileID: 275142178}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.028, z: 0}
+  m_LocalPosition: {x: 0, y: -0.03, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5548,7 +5548,7 @@ Animator:
   m_GameObject: {fileID: 275142178}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 384887c4add93044f95cf8662c209550, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -6516,6 +6516,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 545588172}
+  - component: {fileID: 545588173}
   m_Layer: 0
   m_Name: BatHolder
   m_TagString: Untagged
@@ -6539,6 +6540,23 @@ Transform:
   - {fileID: 1217454142}
   m_Father: {fileID: 1503944468}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &545588173
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 545588171}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f049baf036e558c4d830aa75e6686ea4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  body: {fileID: 275142181}
+  poses:
+  - bodySprite: {fileID: 21300000, guid: 987323ea3603f17498cba7129a66682f, type: 3}
+    position: {x: 0, y: 0}
+    angle: 0
 --- !u!1 &548573662
 GameObject:
   m_ObjectHideFlags: 0
