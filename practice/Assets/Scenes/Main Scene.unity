@@ -14131,6 +14131,9 @@ MonoBehaviour:
   - bodySprite: {fileID: 21300000, guid: 987323ea3603f17498cba7129a66682f, type: 3}
     position: {x: 0, y: 0}
     angle: 0
+  - bodySprite: {fileID: 21300000, guid: b384b92fab0948745abffb1efcc72995, type: 3}
+    position: {x: -0.19, y: 0.3}
+    angle: 20
 --- !u!1 &1671432254
 GameObject:
   m_ObjectHideFlags: 0
@@ -19948,6 +19951,7 @@ MonoBehaviour:
   collisionHitStunDuration: 0
   playerHitboxSize: {x: 3, y: 3}
   playerHitboxOffset: {x: 0, y: 0}
+  maxHP: 2
 --- !u!50 &1907238822
 Rigidbody2D:
   serializedVersion: 5
