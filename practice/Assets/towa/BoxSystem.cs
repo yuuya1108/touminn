@@ -12,12 +12,17 @@ public class WoodBox : MonoBehaviour
     [SerializeField] private Sprite normalSprite;
     [SerializeField] private Sprite crackedSprite;
 
+    //サウンド
+    private AudioSource audioSource;
+    public AudioClip BoxDestroysound;
+
     private int currentHp;
     private SpriteRenderer spriteRenderer;
     private Collider2D boxCollider;
 
     void Start()
     {
+        audioSource = GetComponent<AudioSource>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         boxCollider = GetComponent<Collider2D>();
 
@@ -67,7 +72,10 @@ public class WoodBox : MonoBehaviour
                 // 壊したプレイヤーにランダムでアイテムを付与
                 attacker.GetRandomItem();
             }
-
+            if (BoxDestroysound != null && audioSource != null)
+            {
+                audioSource.PlayOneShot(BoxDestroysound,3F);
+            }
             StartCoroutine(DestroyAndRespawnRoutine());
         }
     }

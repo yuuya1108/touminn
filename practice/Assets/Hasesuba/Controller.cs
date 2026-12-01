@@ -1004,7 +1004,7 @@ public class Controller : MonoBehaviour
 
     void SetWalking(bool walking)
     {
-        if (animator != null && !player2)
+        if (animator != null)
             animator.SetBool("isWalking", walking);
     }
 
@@ -1015,7 +1015,6 @@ public class Controller : MonoBehaviour
         // š‚±‚±‚©‚ç’Ç‰Á(w’è‚Ì’·‚³‚ğ’´‚¦‚½‚ç~‚ß‚é)
         if (stepSource.isPlaying && stepSource.time >= stepLength)
             stepSource.Stop();
-        // š‚±‚±‚Ü‚Å’Ç‰Á
 
         // ~‚Ü‚Á‚½‚ç‘«‰¹‚ğ~‚ß‚é
         if (!walking)
