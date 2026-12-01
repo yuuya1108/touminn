@@ -334,8 +334,7 @@ public class Controller : MonoBehaviour
         isKnockback = true;
         isJumping = false;
         jumpBlocked = false;
-        if (!player2)
-            animator.SetBool("isKnockback", true);
+        animator.SetBool("isKnockback", true);
 
         isJumping = false;
         jumpBlocked = false;
@@ -362,8 +361,7 @@ public class Controller : MonoBehaviour
         // ’…’n‚µ‚½‚Ì‚Å‘€ì‚ğ‰ğ‹Ö
         isKnockback = false;
         knockbackCoroutine = null;
-        if (!player2)
-            animator.SetBool("isKnockback", false);
+        animator.SetBool("isKnockback", false);
     }
 
     IEnumerator SpinUntilLandRoutine(float dir)
