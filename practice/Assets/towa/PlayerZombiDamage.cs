@@ -1,36 +1,77 @@
 
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+
 public class PlayerKnockback : MonoBehaviour
 {
     private Rigidbody2D rb;
     private bool isKnockbacked = false;
-    // ノックバックが持続する時間（秒）
+
+    // ノックバック中にダメージを与えたゾンビ
+    private HashSet<int> hitZombies = new HashSet<int>();
+
     [SerializeField] private float knockbackDuration = 0.1f;
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
     }
+
     // 外部から呼ばれるノックバック開始メソッド
     public void ApplyKnockback(Vector2 direction, float force)
     {
         if (isKnockbacked) return;
-        // すでにノックバック中なら重ねて処理しない
+
+        // 新しいノックバック開始時に記録をリセット
+        hitZombies.Clear();
+
         StartCoroutine(KnockbackRoutine(direction, force));
     }
+
     private IEnumerator KnockbackRoutine(Vector2 direction, float force)
     {
-        isKnockbacked = true; // 1. 吹き飛ぶ前に、今までの移動速度を完全にリセット
-        rb.linearVelocity = Vector2.zero; // 2. 吹き飛ばす力を加える
-        rb.AddForce(direction * force, ForceMode2D.Impulse); // 3. 指定した短い時間だけ待つ
-        yield return new WaitForSeconds(knockbackDuration);
-        // ★ココが超重要！★// 4. 動かせるようになる直前に、ノックバックの残った勢い（速度）を一度 0 にする！// これにより、猛スピードのまま相手にめり込んで貫通するのを防ぎます
+        isKnockbacked = true;
+
         rb.linearVelocity = Vector2.zero;
-        // 5. 操作可能に戻す
+        rb.AddForce(direction * force, ForceMode2D.Impulse);
+
+        yield return new WaitForSeconds(knockbackDuration);
+
+        rb.linearVelocity = Vector2.zero;
+
         isKnockbacked = false;
     }
-    // ノックバック中か確認
-    // ノックバック中か確認
+
+    // ノックバック中にゾンビにぶつかったとき
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (!isKnockbacked) return;
+
+        ZombieKnockback zombie =
+            collision.gameObject.GetComponent<ZombieKnockback>();
+
+        if (zombie == null)
+        {
+            zombie =
+                collision.gameObject.GetComponentInParent<ZombieKnockback>();
+        }
+
+        if (zombie == null) return;
+
+        int zombieID = zombie.gameObject.GetInstanceID();
+
+        // 同じゾンビへの重複ダメージを防ぐ
+        if (hitZombies.Contains(zombieID)) return;
+
+        hitZombies.Add(zombieID);
+
+        // ゾンビに1ダメージ
+        zombie.TakeDamage(2);
+
+        Debug.Log("吹っ飛ばされたプレイヤーがゾンビに命中！");
+    }
+
     public bool IsKnockbacked => isKnockbacked;
 
     // 吹っ飛びを強制終了
@@ -41,5 +82,6 @@ public class PlayerKnockback : MonoBehaviour
         rb.linearVelocity = Vector2.zero;
 
         isKnockbacked = false;
+        hitZombies.Clear();
     }
 }

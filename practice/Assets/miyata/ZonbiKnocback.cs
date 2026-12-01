@@ -7,9 +7,10 @@ public class ZombieKnockback : MonoBehaviour
     private Rigidbody2D rb;
     private bool isKnockedBack = false;
 
+    // プレイヤーに当たった回数
+    private int playerHitCount = 0;
     // 一度ぶつかったプレイヤーを記録
     private HashSet<int> hitPlayers = new HashSet<int>();
-
     [Header("着地判定")]
     public LayerMask groundLayer;
 
@@ -25,6 +26,11 @@ public class ZombieKnockback : MonoBehaviour
     public Vector2 playerHitboxSize = new Vector2(1.5f, 2f);
     public Vector2 playerHitboxOffset = Vector2.zero;
 
+    [Header("ゾンビHP")]
+    public int maxHP = 2;
+    private int currentHP = 2;
+
+    private bool isDead = false;
 
     private int attackerPlayerID = -1;
 
@@ -33,18 +39,28 @@ public class ZombieKnockback : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        currentHP = maxHP;
     }
 
     // ゾンビが吹っ飛ばされたとき
     public void GetKnockedBack(
-      float powerX,
-      float powerY,
-      Controller attacker)
+        float powerX,
+        float powerY,
+        Controller attacker)
     {
+        isKnockedBack = true;
+        playerHitCount = 0;
+        hitPlayers.Clear();
         if (rb == null) return;
 
+        ZombieMovement movement = GetComponent<ZombieMovement>();
+
+        // 地面から出ている間は吹っ飛ばさない
+        if (movement != null && movement.IsRising())
+            return;
+
         isKnockedBack = true;
-        hitPlayers.Clear();
+        playerHitCount = 0;
 
         attackerPlayerID = attacker != null
             ? attacker.gameObject.GetInstanceID()
@@ -72,7 +88,22 @@ public class ZombieKnockback : MonoBehaviour
         rb.linearVelocity = new Vector2(powerX, powerY);
     }
 
+    // ダメージを受ける処理
+    public void TakeDamage(int damage)
+    {
+        if (isDead) return;
 
+        currentHP -= damage;
+
+        Debug.Log("ゾンビHP：" + currentHP + " / " + maxHP);
+
+        if (currentHP <= 0)
+        {
+            isDead = true;
+            isKnockedBack = false;
+            Destroy(gameObject);
+        }
+    }
     public void TryHitPlayer(GameObject otherObject)
     {
         if (!isKnockedBack) return;
@@ -92,7 +123,7 @@ public class ZombieKnockback : MonoBehaviour
         if (playerID == attackerPlayerID)
             return;
 
-        // 一度当たったプレイヤーには再度当たらない
+        // 同じプレイヤーには一度だけ当たる
         if (hitPlayers.Contains(playerID))
             return;
 
@@ -101,18 +132,28 @@ public class ZombieKnockback : MonoBehaviour
 
         if (Mathf.Abs(velocityX) < 0.1f)
             return;
-        // 攻撃したプレイヤーが向いている方向
+
         float directionX = attackerFacingDirection;
 
-        hitPlayers.Add(playerID);
+        playerHitCount++;
 
-        Debug.Log("飛んでいるゾンビが命中！反対方向へ吹っ飛ばす！");
+        Debug.Log("飛んでいるゾンビが命中！ " + playerHitCount + "回目");
+
+        hitPlayers.Add(playerID);
 
         player.ReceiveKnockback(
             directionX * receivedPowerX,
             receivedPowerY,
             collisionHitStunDuration
         );
+        // プレイヤーに当たったダメージ
+        TakeDamage(1);
+        // 2回目の命中でゾンビを消す
+        if (playerHitCount >= 2)
+        {
+            isKnockedBack = false;
+            Destroy(gameObject);
+        }
     }
 
 
@@ -121,7 +162,15 @@ public class ZombieKnockback : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
+        // 地面との衝突判定
         CheckGround(collision);
+
+        // 吹っ飛び中でなければプレイヤー判定をしない
+        if (!isKnockedBack)
+            return;
+
+        // 実際にぶつかった相手だけ判定する
+        TryHitPlayer(collision.gameObject);
     }
 
     private void CheckGround(Collision2D collision)
@@ -148,21 +197,5 @@ public class ZombieKnockback : MonoBehaviour
     {
         return isKnockedBack;
     }
-    private void FixedUpdate()
-    {
-        if (!isKnockedBack) return;
 
-        Vector2 center = (Vector2)transform.position + playerHitboxOffset;
-
-        Collider2D[] hits = Physics2D.OverlapBoxAll(
-            center,
-            playerHitboxSize,
-            0f
-        );
-
-        foreach (Collider2D hit in hits)
-        {
-            TryHitPlayer(hit.gameObject);
-        }
-    }
 }

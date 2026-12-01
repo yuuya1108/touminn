@@ -205,6 +205,12 @@ public class ZombieMovement : MonoBehaviour
         }
     }
 
+    // ゾンビが地面から出ている途中か確認
+    public bool IsRising()
+    {
+        return isRising;
+    }
+
     void ChangeDirection()
     {
         direction *= -1;

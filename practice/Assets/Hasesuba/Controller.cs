@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -79,6 +80,9 @@ public class Controller : MonoBehaviour
 
     // ノックバック後、一度地面から離れたか
     private bool hasLeftGround = false;
+
+    // ノックバック中にダメージを与えたゾンビ
+    private HashSet<int> hitZombies = new HashSet<int>();
 
     public float spinSpeed = 720f;
     private Coroutine rotateCoroutine;
@@ -644,6 +648,33 @@ public class Controller : MonoBehaviour
     //ジャンプ　地面にいるか検知     
     void OnCollisionEnter2D(Collision2D collision)
     {
+        // ノックバック中にゾンビにぶつかった場合
+        if (isKnockback)
+        {
+            ZombieKnockback zombie =
+                collision.gameObject.GetComponent<ZombieKnockback>();
+
+            if (zombie == null)
+            {
+                zombie =
+                    collision.gameObject.GetComponentInParent<ZombieKnockback>();
+            }
+
+            if (zombie != null)
+            {
+                int zombieID = zombie.gameObject.GetInstanceID();
+
+                // 同じゾンビへの重複ダメージを防ぐ
+                if (!hitZombies.Contains(zombieID))
+                {
+                    hitZombies.Add(zombieID);
+
+                    zombie.TakeDamage(2);
+
+                    Debug.Log("吹っ飛ばされたプレイヤーがゾンビに命中！");
+                }
+            }
+        }
         // プレイヤー同士が衝突したとき
         if (collision.gameObject.CompareTag("Player"))
         {
