@@ -1801,8 +1801,8 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 16
-  raySpawnY: 0
-  yOffset: 0
+  raySpawnY: 2.2
+  yOffset: 1.71
 --- !u!4 &502941347
 Transform:
   m_ObjectHideFlags: 0
