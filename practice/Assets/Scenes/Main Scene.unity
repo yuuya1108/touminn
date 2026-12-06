@@ -1796,7 +1796,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   zombiePrefab: {fileID: 1907238820}
-  spawnInterval: 3
+  spawnInterval: 5
   maxZombies: 3
   groundLayer:
     serializedVersion: 2
@@ -15338,8 +15338,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   attackRange: 1.5
   attackWindup: 0.3
-  attackDuration: 0.7
+  attackDuration: 0.85
   attackCooldown: 1.5
+  attackHitTime: 0.5
   knockbackX: 13
   knockbackY: 10
   hitStunDuration: 0
@@ -20610,9 +20611,9 @@ BoxCollider2D:
   m_Offset: {x: -0.17574906, y: 0.009763598}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 0.83, y: 1.39}
-    newSize: {x: 1, y: 1}
+    pivot: {x: 0.5, y: 0.55}
+    oldSize: {x: 2.6, y: 2.6}
+    newSize: {x: 2.6, y: 2.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -20678,13 +20679,13 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_Sprite: {fileID: 5469935786449976822, guid: d0d02553da484cb49ae25f9fecc7a142, type: 3}
+  m_SortingOrder: 1
+  m_Sprite: {fileID: 21300000, guid: d0d02553da484cb49ae25f9fecc7a142, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 2.6, y: 2.6}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1

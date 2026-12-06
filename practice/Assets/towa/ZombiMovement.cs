@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class ZombieMovement : MonoBehaviour
@@ -19,6 +18,7 @@ public class ZombieMovement : MonoBehaviour
     private Rigidbody2D rb;
     private ZombieKnockback knockback;
     private EnemyTouchDamage enemyTouchDamage;
+    private Animator animator;
 
     private int direction = 1;
     private float timer;
@@ -31,6 +31,7 @@ public class ZombieMovement : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         knockback = GetComponent<ZombieKnockback>();
         enemyTouchDamage = GetComponentInChildren<EnemyTouchDamage>();
+        animator = GetComponent<Animator>();
 
         timer = changeDirectionTime;
 
@@ -52,14 +53,29 @@ public class ZombieMovement : MonoBehaviour
 
     void Update()
     {
+        bool knockedBack = knockback != null &&
+                           knockback.IsKnockedBack();
+
+        bool attacking = enemyTouchDamage != null &&
+                         enemyTouchDamage.IsAttacking;
+
+        // アニメーション切り替え
+        if (animator != null)
+        {
+            if (animator != null)
+            {
+                animator.SetBool("Walking",
+                    !isRising && !knockedBack && !attacking);
+
+                animator.SetBool("KnockedBack", knockedBack);
+            }
+        }
+
         if (isRising)
         {
             RiseFromGround();
             return;
         }
-
-        bool knockedBack = knockback != null &&
-                           knockback.IsKnockedBack();
 
         // ノックバック中
         if (knockedBack)
@@ -88,19 +104,16 @@ public class ZombieMovement : MonoBehaviour
         }
 
         // 攻撃中は追跡しない
-        if (enemyTouchDamage != null &&
-            enemyTouchDamage.IsAttacking)
+        if (attacking)
         {
             return;
         }
 
-        // 常に一番近いプレイヤーを探す
+        // 一番近いプレイヤーを探す
         target = FindNearestPlayer();
 
         if (target != null)
         {
-
-
             direction = target.position.x >= transform.position.x
                 ? 1 : -1;
 
@@ -132,6 +145,7 @@ public class ZombieMovement : MonoBehaviour
             enemyTouchDamage.IsAttacking)
         {
             rb.linearVelocity = Vector2.zero;
+            rb.angularVelocity = 0f;
             return;
         }
 
@@ -151,7 +165,7 @@ public class ZombieMovement : MonoBehaviour
 
         foreach (GameObject player in players)
         {
-            // ゾンビより上にいるプレイヤーは追跡対象から除外
+            // ゾンビより上にいるプレイヤーは追跡対象外
             if (player.transform.position.y >
                 transform.position.y + 0.5f)
             {
@@ -205,7 +219,6 @@ public class ZombieMovement : MonoBehaviour
         }
     }
 
-    // ゾンビが地面から出ている途中か確認
     public bool IsRising()
     {
         return isRising;
