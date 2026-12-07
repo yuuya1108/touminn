@@ -541,11 +541,11 @@ MonoBehaviour:
   zombieEnemy: {fileID: 1907238826}
   isAttackCooldown: 0
   isAttacking: 0
-  weakAttacksound: {fileID: 8300000, guid: a8a67498b8d804049aa3f82e5345679d, type: 3}
-  mediumAttacksound: {fileID: 8300000, guid: 16952d18b97fad04cbe4a6a3f46e6e36, type: 3}
-  maxAttacksound: {fileID: 8300000, guid: 97da1fad12900a049abdb79fbc355424, type: 3}
+  weakAttacksound: {fileID: 8300000, guid: e3e17bfc2cf7ac84d8ee27054cd531d6, type: 3}
+  mediumAttacksound: {fileID: 8300000, guid: e572a72e445fcb54094518bbd19a5585, type: 3}
+  maxAttacksound: {fileID: 8300000, guid: f8c9303591943c2408e5468394ae5420, type: 3}
   airAttacksound: {fileID: 8300000, guid: 7b33a11128dd219468c39d5073e5f66c, type: 3}
-  metalBatSound: {fileID: 0}
+  metalBatSound: {fileID: 8300000, guid: 97da1fad12900a049abdb79fbc355424, type: 3}
   metalBatBreakSound: {fileID: 0}
   hasMetalBat: 0
   metalBatDurability: 3
@@ -1407,11 +1407,11 @@ MonoBehaviour:
   zombieEnemy: {fileID: 1907238826}
   isAttackCooldown: 0
   isAttacking: 0
-  weakAttacksound: {fileID: 8300000, guid: a8a67498b8d804049aa3f82e5345679d, type: 3}
-  mediumAttacksound: {fileID: 8300000, guid: 16952d18b97fad04cbe4a6a3f46e6e36, type: 3}
-  maxAttacksound: {fileID: 8300000, guid: 97da1fad12900a049abdb79fbc355424, type: 3}
+  weakAttacksound: {fileID: 8300000, guid: e3e17bfc2cf7ac84d8ee27054cd531d6, type: 3}
+  mediumAttacksound: {fileID: 8300000, guid: e572a72e445fcb54094518bbd19a5585, type: 3}
+  maxAttacksound: {fileID: 8300000, guid: f8c9303591943c2408e5468394ae5420, type: 3}
   airAttacksound: {fileID: 8300000, guid: 7b33a11128dd219468c39d5073e5f66c, type: 3}
-  metalBatSound: {fileID: 0}
+  metalBatSound: {fileID: 8300000, guid: 97da1fad12900a049abdb79fbc355424, type: 3}
   metalBatBreakSound: {fileID: 0}
   hasMetalBat: 0
   metalBatDurability: 3
