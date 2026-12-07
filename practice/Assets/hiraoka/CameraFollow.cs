@@ -49,15 +49,21 @@ public class CameraFollow2DFight : MonoBehaviour
         wasP2Alive = IsP2Alive();
     }
 
+    //★追加　なかがわ
     bool IsP1Alive()
     {
-        return p1Controller != null ? !p1Controller.isDead : true;
+        // 死んでおらず、かつゴールもしていない場合のみカメラの対象にする
+        return p1Controller != null ? (!p1Controller.isDead && !p1Controller.isGoal) : true;
     }
 
     bool IsP2Alive()
     {
-        return p2Controller != null ? !p2Controller.isDead : true;
+        // 死んでおらず、かつゴールもしていない場合のみカメラの対象にする
+        return p2Controller != null ? (!p2Controller.isDead && !p2Controller.isGoal) : true;
     }
+    //追加終わり
+
+
 
     float GetTargetX(bool p1Alive, bool p2Alive)
     {

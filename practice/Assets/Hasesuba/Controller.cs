@@ -43,6 +43,12 @@ public class Controller : MonoBehaviour
     //ジャンプ中入れ替え防止
     private bool jumpBlocked = false;
 
+    //★追加ゴール判定
+    public bool isGoal = false;
+
+    //★追加
+    private bool isFallen = false;//ゴール後にたおれたかどうか
+
     //死亡判定
     public bool isDead = false;
     public bool isRespawning = false;
@@ -138,6 +144,42 @@ public class Controller : MonoBehaviour
 
     void Update()
     {
+        // =========================
+        // ★追加：ゴール後の停止処理
+        // =========================
+        if (isGoal)
+        {
+            // タイトルに戻るボタンは常に有効
+            if (Input.GetKeyDown(KeyCode.Joystick1Button7))
+            {
+                SceneManager.LoadScene("Title Scene");
+            }
+
+            // ノックバック中、または上方向に飛んでいる最中は止めない
+            bool isFlying = isKnockback
+                            || GetComponent<PlayerKnockback>().IsKnockbacked
+                            || rb.linearVelocity.y > 0.1f;
+
+            // 地上にいて、かつ吹っ飛び中でなければ横移動を完全に止める
+            if (isGrounded && !isFlying)
+            {
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+
+                // ★追加：まだ倒れていなければ横向きに倒す
+                if (!isFallen)
+                {
+                    isFallen = true;
+                    rb.freezeRotation = true; // 物理演算で転がるのを防ぐ
+
+                    // 1P（player2 == false）と 2P（player2 == true）で倒れる方向を分ける
+                    float angle = !player2 ? 90f : -90f;
+                    transform.rotation = Quaternion.Euler(0f, 0f, angle);
+                }
+            }
+
+            return;
+        }
+
         if (isItemStunned)
         {
             // 横方向だけ停止して、落下速度は維持する
@@ -310,6 +352,8 @@ public class Controller : MonoBehaviour
     // 攻撃を受けたときに呼ばれる
     public void ReceiveKnockback(float powerX, float powerY, float duration)
     {
+        //★追加
+        if (isGoal) return;
         Debug.Log($"ノックバック受付 X={powerX}, Y={powerY}");
 
         if (knockbackCoroutine != null)
@@ -549,6 +593,8 @@ public class Controller : MonoBehaviour
     // =========================
     void FixedUpdate()
     {
+        //★追加
+        if (isGoal) return;
         CheckKnockbackPlayerCollision();
 
         PreventJumpPassing();
@@ -750,6 +796,27 @@ public class Controller : MonoBehaviour
         }
     }
 
+    // =========================
+    // ★追加：ゴール接触判定
+    // =========================
+    void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.CompareTag("Goal") && !isGoal)
+        {
+            isGoal = true;
+
+            bool isFlying = isKnockback
+                            || GetComponent<PlayerKnockback>().IsKnockbacked
+                            || rb.linearVelocity.y > 0.1f;
+
+            // 地上で歩いてゴールしたときだけ即座に止める
+            if (isGrounded && !isFlying)
+            {
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            }
+        }
+    }
+
     //死亡判定
     void Dead()
     {
@@ -790,6 +857,9 @@ public class Controller : MonoBehaviour
         if (isDead == true)
         {
             yield return new WaitForSeconds(3f);
+
+            //★追加
+            if (isGoal) yield break;
 
             float spawnX;
 
