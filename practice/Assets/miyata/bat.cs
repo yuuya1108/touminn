@@ -606,7 +606,7 @@ public class bat : MonoBehaviour
 
             attackSound = maxAttacksound;
 
-            soundVolume = 5f;
+            soundVolume = 10f;
 
         }
 
@@ -628,6 +628,7 @@ public class bat : MonoBehaviour
 
             attackSound = mediumAttacksound;
 
+            soundVolume = 10f;
         }
 
         else
@@ -647,6 +648,8 @@ public class bat : MonoBehaviour
             recoverySprite = normalRecoverySprite;
 
             attackSound = weakAttacksound;
+
+            soundVolume = 5f;
 
         }
         bool hit = ExecuteAttack(powerX, powerY, hitStun);
