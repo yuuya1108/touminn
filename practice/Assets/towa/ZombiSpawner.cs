@@ -50,9 +50,13 @@
 
 //}
 using UnityEngine;
+using UnityEngine.Audio;
 public class ZombieSpawner : MonoBehaviour 
 { 
-    public GameObject zombiePrefab; 
+    public GameObject zombiePrefab;
+    [Header("出現音")]
+    public AudioSource audioSource;
+    public AudioClip spawnSound;
     // ゾンビのプレハブ
     public float spawnInterval = 5.0f; // 湧く間隔（秒
     [Header("上限設定")] 
@@ -99,7 +103,11 @@ public class ZombieSpawner : MonoBehaviour
             // hit.point.y で地面の正確な高さを取得
             Vector3 spawnPosition = new Vector3(spawnX, hit.point.y + yOffset, 0f); 
             Instantiate(zombiePrefab, spawnPosition, Quaternion.identity); 
-        } 
-        
+        }
+        // ゾンビ出現音
+        if (audioSource != null && spawnSound != null)
+        {
+            audioSource.PlayOneShot(spawnSound);
+        }
     } 
 }

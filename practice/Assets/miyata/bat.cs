@@ -110,6 +110,10 @@ public class bat : MonoBehaviour
 
     public AudioClip airAttacksound;
 
+    public AudioClip metalBatSound;
+
+    public AudioClip metalBatBreakSound;
+
     [Header("金属バット")]
 
     public bool hasMetalBat = false;
@@ -645,12 +649,40 @@ public class bat : MonoBehaviour
             attackSound = weakAttacksound;
 
         }
+        bool hit = ExecuteAttack(powerX, powerY, hitStun);
+        bool attackingWoodBox = IsWoodBoxInRange();
+
+        // 攻撃する前の金属バット所持状態を保存
+        bool hadMetalBatBeforeAttack = hasMetalBat;
+        if (hit && audioSource != null)
+        {
+            AudioClip playSound;
+
+            if (attackingWoodBox)
+            {
+                // 木箱への攻撃は通常の攻撃音
+                playSound = attackSound;
+            }
+            else if (hadMetalBatBeforeAttack)
+            {
+                // ゾンビ・プレイヤーへの攻撃は金属音
+                playSound = metalBatSound;
+            }
+            else
+            {
+                // 通常の攻撃音
+                playSound = attackSound;
+            }
+
+            if (playSound != null)
+                audioSource.PlayOneShot(playSound, soundVolume);
+        }
 
         if (Anim != null)
 
             Anim.SetTrigger("attack");
 
-        bool hit = ExecuteAttack(powerX, powerY, hitStun);
+       
 
         if (hit && attackSound != null && audioSource != null)
 
@@ -664,6 +696,7 @@ public class bat : MonoBehaviour
 
         );
 
+     
     }
 
     private IEnumerator AttackAnimationRoutine(
@@ -1106,7 +1139,11 @@ public class bat : MonoBehaviour
     private void BreakBrokenBat()
 
     {
-
+        // 金属バットが壊れる音
+        if (audioSource != null && metalBatBreakSound != null)
+        {
+            audioSource.PlayOneShot(metalBatBreakSound);
+        }
         hasBrokenBat = false;
 
         brokenBatDurability = 1;
