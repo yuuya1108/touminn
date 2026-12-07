@@ -545,6 +545,8 @@ MonoBehaviour:
   mediumAttacksound: {fileID: 8300000, guid: 16952d18b97fad04cbe4a6a3f46e6e36, type: 3}
   maxAttacksound: {fileID: 8300000, guid: 97da1fad12900a049abdb79fbc355424, type: 3}
   airAttacksound: {fileID: 8300000, guid: 7b33a11128dd219468c39d5073e5f66c, type: 3}
+  metalBatSound: {fileID: 0}
+  metalBatBreakSound: {fileID: 0}
   hasMetalBat: 0
   metalBatDurability: 3
   metalPowerMultiplier: 1.2
@@ -1409,6 +1411,8 @@ MonoBehaviour:
   mediumAttacksound: {fileID: 8300000, guid: 16952d18b97fad04cbe4a6a3f46e6e36, type: 3}
   maxAttacksound: {fileID: 8300000, guid: 97da1fad12900a049abdb79fbc355424, type: 3}
   airAttacksound: {fileID: 8300000, guid: 7b33a11128dd219468c39d5073e5f66c, type: 3}
+  metalBatSound: {fileID: 0}
+  metalBatBreakSound: {fileID: 0}
   hasMetalBat: 0
   metalBatDurability: 3
   metalPowerMultiplier: 1.2
@@ -1796,6 +1800,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   zombiePrefab: {fileID: 1907238820}
+  audioSource: {fileID: 0}
+  spawnSound: {fileID: 0}
   spawnInterval: 5
   maxZombies: 3
   groundLayer:
@@ -14529,6 +14535,15 @@ MonoBehaviour:
   - bodySprite: {fileID: 21300000, guid: b384b92fab0948745abffb1efcc72995, type: 3}
     position: {x: -0.19, y: 0.3}
     angle: 20
+  - bodySprite: {fileID: 21300000, guid: d9be8fa07adc7c44ba916a8398d36dab, type: 3}
+    position: {x: 0.45, y: 0.5}
+    angle: 95
+  - bodySprite: {fileID: 21300000, guid: ae4e3fd65e48faf42b7402348e28ee92, type: 3}
+    position: {x: -0.25, y: 0.38}
+    angle: 120
+  - bodySprite: {fileID: 21300000, guid: f87cbddae1e43204a9dc6263bf8aaae0, type: 3}
+    position: {x: -0.1, y: 0.08}
+    angle: -15
 --- !u!1 &1671432254
 GameObject:
   m_ObjectHideFlags: 0
@@ -25895,6 +25910,15 @@ MonoBehaviour:
   - bodySprite: {fileID: 21300000, guid: 8ed370b65ea66e1498c28eab3835e039, type: 3}
     position: {x: 0.25, y: 0.34}
     angle: -12
+  - bodySprite: {fileID: 21300000, guid: b80d3dadadb82a446a1757d8ff773bc9, type: 3}
+    position: {x: -0.45, y: 0.39}
+    angle: 280
+  - bodySprite: {fileID: 21300000, guid: a53ea34d304074149adebc6d3939b7b3, type: 3}
+    position: {x: 0.25, y: 0.34}
+    angle: 240
+  - bodySprite: {fileID: 21300000, guid: 35eb6ead480fbe6489df026a875a57d7, type: 3}
+    position: {x: 0.05, y: 0.21}
+    angle: 20
 --- !u!1 &2060917136
 GameObject:
   m_ObjectHideFlags: 0
