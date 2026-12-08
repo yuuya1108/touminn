@@ -8,11 +8,8 @@ public class TitleController : MonoBehaviour
 {
     public Button[] buttons;
 
-    // 通常時の画像
-    public Sprite[] normalImages;
-
-    // 選択時の画像
-    public Sprite[] selectedImages;
+    // 選択中のボタンの左に出す矢印(ボタンと同じ順番で入れる)
+    public GameObject[] arrows;
 
     public Color normalColor = Color.white;
     public Color selectedColor = Color.yellow;
@@ -65,16 +62,8 @@ public class TitleController : MonoBehaviour
     {
         for (int i = 0; i < buttons.Length; i++)
         {
-            Image buttonImage = buttons[i].GetComponent<Image>();
-
-            if (i == selectedIndex)
-            {
-                buttonImage.sprite = selectedImages[i];
-            }
-            else
-            {
-                buttonImage.sprite = normalImages[i];
-            }
+            if (arrows != null && i < arrows.Length && arrows[i] != null)
+                arrows[i].SetActive(i == selectedIndex);
         }
     }
 }

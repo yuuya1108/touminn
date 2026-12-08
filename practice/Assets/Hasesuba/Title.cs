@@ -14,6 +14,8 @@ public class TitleManager : MonoBehaviour
 
     private void Start()
     {
+        Application.targetFrameRate = 60;
+
         audioSource = GetComponent<AudioSource>();
 
         // ç≈èâÇÕìßñæ
@@ -75,5 +77,27 @@ public class TitleManager : MonoBehaviour
         yield return FadeToBlack();
 
         Application.Quit();
+    }
+
+    public void TutrialGame()
+    {
+        if (isTransitioning) return;
+
+        StartCoroutine(TutrialGameRoutine());
+    }
+
+    private IEnumerator TutrialGameRoutine()
+    {
+        isTransitioning = true;
+
+        if (decideSound != null && audioSource != null)
+        {
+            audioSource.PlayOneShot(decideSound);
+        }
+
+        // çïÇ≠Ç»ÇÈÇ‹Ç≈ë“Ç¬
+        yield return FadeToBlack();
+
+        SceneManager.LoadScene("Tutrial Scene");
     }
 }
