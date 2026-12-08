@@ -652,44 +652,44 @@ public class bat : MonoBehaviour
             soundVolume = 5f;
 
         }
-        bool hit = ExecuteAttack(powerX, powerY, hitStun);
+        bool hadMetalBatBeforeAttack = hasMetalBat;
         bool attackingWoodBox = IsWoodBoxInRange();
 
-        // 攻撃する前の金属バット所持状態を保存
-        bool hadMetalBatBeforeAttack = hasMetalBat;
+        bool hit = ExecuteAttack(powerX, powerY, hitStun);
+
         if (hit && audioSource != null)
         {
-            AudioClip playSound;
-
-            if (attackingWoodBox)
+            // 金属バットの3回目で壊れた場合
+            if (hadMetalBatBeforeAttack && !hasMetalBat)
             {
-                // 木箱への攻撃は通常の攻撃音
-                playSound = attackSound;
+                if (metalBatBreakSound != null)
+                    audioSource.PlayOneShot(metalBatBreakSound);
             }
+            // 木箱への攻撃
+            else if (attackingWoodBox)
+            {
+                if (attackSound != null)
+                    audioSource.PlayOneShot(attackSound, soundVolume);
+            }
+            // 金属バットでゾンビ・プレイヤーを攻撃
             else if (hadMetalBatBeforeAttack)
             {
-                // ゾンビ・プレイヤーへの攻撃は金属音
-                playSound = metalBatSound;
+                if (metalBatSound != null)
+                    audioSource.PlayOneShot(metalBatSound, soundVolume);
             }
+            // 通常バット
             else
             {
-                // 通常の攻撃音
-                playSound = attackSound;
+                if (attackSound != null)
+                    audioSource.PlayOneShot(attackSound, soundVolume);
             }
-
-            if (playSound != null)
-                audioSource.PlayOneShot(playSound, soundVolume);
         }
 
         if (Anim != null)
 
             Anim.SetTrigger("attack");
 
-       
-
-        if (hit && attackSound != null && audioSource != null)
-
-            audioSource.PlayOneShot(attackSound, soundVolume);
+      
 
         StartCoroutine(AttackCooldown(cooldownDuration));
 
@@ -1139,26 +1139,18 @@ public class bat : MonoBehaviour
 
     }
 
+    // 壊れかけのバットを消す処理
     private void BreakBrokenBat()
-
     {
-        // 金属バットが壊れる音
-        if (audioSource != null && metalBatBreakSound != null)
-        {
-            audioSource.PlayOneShot(metalBatBreakSound);
-        }
         hasBrokenBat = false;
 
         brokenBatDurability = 1;
 
         if (brokenBatObject != null)
-
             brokenBatObject.SetActive(false);
 
         if (batSpriteRenderer != null && woodenBatSprite != null)
-
             batSpriteRenderer.sprite = woodenBatSprite;
-
     }
 
     // --------------------------------------
