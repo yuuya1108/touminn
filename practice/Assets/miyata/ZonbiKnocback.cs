@@ -104,6 +104,7 @@ public class ZombieKnockback : MonoBehaviour
             Destroy(gameObject);
         }
     }
+
     public void TryHitPlayer(GameObject otherObject)
     {
         if (!isKnockedBack) return;
@@ -165,11 +166,26 @@ public class ZombieKnockback : MonoBehaviour
         // 地面との衝突判定
         CheckGround(collision);
 
-        // 吹っ飛び中でなければプレイヤー判定をしない
+        // 吹っ飛び中でなければ判定しない
         if (!isKnockedBack)
             return;
 
-        // 実際にぶつかった相手だけ判定する
+        // 相手がゾンビか確認
+        ZombieKnockback otherZombie =
+            collision.gameObject.GetComponentInParent<ZombieKnockback>();
+
+        // 自分以外のゾンビに当たった場合
+        if (otherZombie != null && otherZombie != this)
+        {
+            // ぶつかられたゾンビだけHPを1減らす
+            otherZombie.TakeDamage(2);
+
+            Debug.Log("ゾンビ同士の衝突！相手のHPを1減らしました");
+
+            return;
+        }
+
+        // プレイヤーとの衝突判定
         TryHitPlayer(collision.gameObject);
     }
 

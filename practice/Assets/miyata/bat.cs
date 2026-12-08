@@ -659,23 +659,25 @@ public class bat : MonoBehaviour
 
         if (hit && audioSource != null)
         {
-            // 金属バットの3回目で壊れた場合
-            if (hadMetalBatBeforeAttack && !hasMetalBat)
-            {
-                if (metalBatBreakSound != null)
-                    audioSource.PlayOneShot(metalBatBreakSound);
-            }
             // 木箱への攻撃
-            else if (attackingWoodBox)
+            if (attackingWoodBox)
             {
                 if (attackSound != null)
                     audioSource.PlayOneShot(attackSound, soundVolume);
             }
-            // 金属バットでゾンビ・プレイヤーを攻撃
+            // 金属バットで攻撃
             else if (hadMetalBatBeforeAttack)
             {
+                // 金属バットの攻撃音
                 if (metalBatSound != null)
                     audioSource.PlayOneShot(metalBatSound, soundVolume);
+
+                // 3回目で壊れた場合
+                if (!hasMetalBat)
+                {
+                    if (metalBatBreakSound != null)
+                        audioSource.PlayOneShot(metalBatBreakSound,2f);
+                }
             }
             // 通常バット
             else
