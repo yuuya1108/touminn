@@ -1005,9 +1005,9 @@ public class bat : MonoBehaviour
 
         }
 
-        // ★変更：0～3の4種類からランダム選択
+        // ★変更：0～4の5種類からランダム選択
 
-        int itemNumber = Random.Range(0, 4);
+        int itemNumber = Random.Range(0, 5);
 
         switch (itemNumber)
 
@@ -1079,6 +1079,22 @@ public class bat : MonoBehaviour
 
                 break;
 
+
+            case 4:
+
+                // スピードダウン
+
+                if (controller != null)
+
+                {
+
+                    controller.StartCoroutine(controller.SpeedDown());
+
+                    Debug.Log("10秒間スピードが0.85倍になりました！");
+
+                }
+
+                break;
         }
 
     }

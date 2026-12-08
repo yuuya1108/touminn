@@ -111,6 +111,20 @@ public class Controller : MonoBehaviour
     // スピードアップの古いコルーチンを無効にするための番号
     private int speedUpVersion = 0;
 
+    // スピードダウンアイテム
+    public bool hasSpeedDownItem = false;
+    private Coroutine speedDownCoroutine;
+
+    // スピードダウン前の速度を保存
+    private float speedDownOriginalSpeed;
+    private float speedDownOriginalJumpForwardSpeed;
+
+    // 古いコルーチンを無効にする番号
+    private int speedDownVersion = 0;
+
+    // スピードダウンエフェクト
+    public ParticleSystem speedDownEffect;
+
     private Coroutine knockbackCoroutine;
 
     private bool hasSeparatedFromEnemyDuringKnockback = false;//追加
@@ -139,6 +153,10 @@ public class Controller : MonoBehaviour
         if (speedUpEffect != null)
         {
             speedUpEffect.Stop();
+        }
+        if (speedDownEffect != null)
+        {
+            speedDownEffect.Stop();
         }
     }
 
@@ -835,6 +853,22 @@ public class Controller : MonoBehaviour
                 hasSpeedUpItem = false;
             }
 
+            // スピードダウン中なら効果を解除
+            if (hasSpeedDownItem)
+            {
+                speedDownVersion++;
+
+                speed = speedDownOriginalSpeed;
+                jumpForwardSpeed = speedDownOriginalJumpForwardSpeed;
+
+                hasSpeedDownItem = false;
+
+                if (speedDownEffect != null)
+                {
+                    speedDownEffect.Stop();
+                }
+            }
+
             //バットの見た目消す
             if (batHolder != null)
                 batHolder.SetActive(false);
@@ -1069,6 +1103,50 @@ public class Controller : MonoBehaviour
         if (speedUpEffect != null)
         {
             speedUpEffect.Stop();
+        }
+    }
+
+    public IEnumerator SpeedDown()
+    {
+        // すでにスピードダウン中なら重ねて発動しない
+        if (hasSpeedDownItem)
+            yield break;
+
+        hasSpeedDownItem = true;
+
+        // 現在の速度を保存
+        speedDownOriginalSpeed = speed;
+        speedDownOriginalJumpForwardSpeed = jumpForwardSpeed;
+
+        // スピードダウン（50%にする）
+        speed *= 0.5f;
+        jumpForwardSpeed *= 0.5f;
+
+        // エフェクト再生
+        if (speedDownEffect != null)
+        {
+            speedDownEffect.Play();
+        }
+
+        // 今回のスピードダウン番号を保存
+        int myVersion = ++speedDownVersion;
+
+        yield return new WaitForSeconds(10f);
+
+        // 死亡などで解除済みなら何もしない
+        if (myVersion != speedDownVersion)
+            yield break;
+
+        // 元の速度に戻す
+        speed = speedDownOriginalSpeed;
+        jumpForwardSpeed = speedDownOriginalJumpForwardSpeed;
+
+        hasSpeedDownItem = false;
+
+        // エフェクト停止
+        if (speedDownEffect != null)
+        {
+            speedDownEffect.Stop();
         }
     }
 
