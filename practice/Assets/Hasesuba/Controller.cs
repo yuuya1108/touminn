@@ -650,12 +650,10 @@ public class Controller : MonoBehaviour
         isKnockback = false;
         hasLeftGround = false;
 
-        if (animator != null && !player2)
+        if (animator != null)
             animator.SetBool("isKnockback", false);
 
         rb.linearVelocity = Vector2.zero;
-
-        Debug.Log("相手プレイヤーに再接触！ノックバック停止！");
     }
 
     // =========================
