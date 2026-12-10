@@ -555,6 +555,7 @@ MonoBehaviour:
   metalBatDurability: 3
   metalPowerMultiplier: 1.2
   metalBatObject: {fileID: 888014579}
+  woodBatObject: {fileID: 0}
   hasBrokenBat: 0
   brokenBatDurability: 3
   brokenPowerMultiplier: 0.7
@@ -1288,7 +1289,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1671432256}
-  - {fileID: 1302646307}
   - {fileID: 806466739}
   - {fileID: 216508378}
   - {fileID: 1553424868}
@@ -1421,10 +1421,11 @@ MonoBehaviour:
   airAttacksound: {fileID: 8300000, guid: 7b33a11128dd219468c39d5073e5f66c, type: 3}
   metalBatSound: {fileID: 8300000, guid: 97da1fad12900a049abdb79fbc355424, type: 3}
   metalBatBreakSound: {fileID: 8300000, guid: 2f942b9fe6d07fd4cb870e1e0cff4505, type: 3}
-  hasMetalBat: 1
+  hasMetalBat: 0
   metalBatDurability: 3
   metalPowerMultiplier: 1.2
   metalBatObject: {fileID: 1302646306}
+  woodBatObject: {fileID: 0}
   hasBrokenBat: 0
   brokenBatDurability: 3
   brokenPowerMultiplier: 0.7
@@ -8058,7 +8059,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!212 &888014580
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -8103,12 +8104,12 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 5612310434280200117, guid: 8908f34837ec3a740a427d56f0451d45, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c85420fcbf6df8a4b8f3b0ab1db71cd2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 4.94, y: 4.94}
+  m_Size: {x: 4.096, y: 4.096}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -8122,13 +8123,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 888014579}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.74747074, w: 0.6642948}
-  m_LocalPosition: {x: 0.029, y: 0.299, z: -1}
-  m_LocalScale: {x: 0.15, y: 0.15, z: 1}
+  m_LocalRotation: {x: -0, y: -0, z: 0.4225337, w: 0.9063472}
+  m_LocalPosition: {x: 0.048, y: 0.305, z: -1}
+  m_LocalScale: {x: 0.28, y: 0.28, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2004671388}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 96.744}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 49.989}
 --- !u!1 &1065236240
 GameObject:
   m_ObjectHideFlags: 0
@@ -13629,7 +13630,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1302646307
 Transform:
   m_ObjectHideFlags: 0
@@ -13638,13 +13639,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1302646306}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.37, y: 1.25, z: -1}
-  m_LocalScale: {x: -0.20645, y: 0.2133, z: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0.478614, w: 0.8780255}
+  m_LocalPosition: {x: -0.007, y: 0.27, z: -1}
+  m_LocalScale: {x: 0.28, y: 0.28, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 363107554}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_Father: {fileID: 1634801448}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -57.19}
 --- !u!212 &1302646308
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -13689,7 +13690,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 5612310434280200117, guid: 8908f34837ec3a740a427d56f0451d45, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c85420fcbf6df8a4b8f3b0ab1db71cd2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -24313,6 +24314,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 455118988}
+  - {fileID: 1302646307}
   m_Father: {fileID: 216508378}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1634801449

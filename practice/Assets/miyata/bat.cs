@@ -126,6 +126,9 @@ public class bat : MonoBehaviour
 
     public GameObject metalBatObject;
 
+    [Header("木のバットの見た目")]
+    public GameObject woodBatObject;
+
     // --- ★追加：壊れかけのバット設定 ---
 
     [Header("壊れかけのバット")] public bool hasBrokenBat = false;
@@ -1113,9 +1116,9 @@ public class bat : MonoBehaviour
         metalBatDurability = 3;
 
         if (metalBatObject != null)
+        metalBatObject.SetActive(true);
 
-            metalBatObject.SetActive(true);
-
+        UpdateWoodBatVisual();
         Debug.Log("金属バットを入手！見た目を表示しました。");
 
     }
@@ -1134,9 +1137,9 @@ public class bat : MonoBehaviour
             metalBatObject.SetActive(false);
 
         if (batSpriteRenderer != null && woodenBatSprite != null)
+        batSpriteRenderer.sprite = woodenBatSprite;
 
-            batSpriteRenderer.sprite = woodenBatSprite;
-
+        UpdateWoodBatVisual();
     }
 
     // --- ★追加：壊れかけのバットの処理 ---
@@ -1150,8 +1153,9 @@ public class bat : MonoBehaviour
         brokenBatDurability = 3; // 3回で壊れる
 
         if (brokenBatObject != null)
+        brokenBatObject.SetActive(true);
 
-            brokenBatObject.SetActive(true);
+        UpdateWoodBatVisual();
 
         Debug.Log("壊れかけのバットを装備！見た目を表示しました。");
 
@@ -1168,7 +1172,9 @@ public class bat : MonoBehaviour
             brokenBatObject.SetActive(false);
 
         if (batSpriteRenderer != null && woodenBatSprite != null)
-            batSpriteRenderer.sprite = woodenBatSprite;
+        batSpriteRenderer.sprite = woodenBatSprite;
+
+        UpdateWoodBatVisual();
     }
 
     // --------------------------------------
@@ -1247,7 +1253,14 @@ public class bat : MonoBehaviour
 
     }
 
-    // ★ここから追加
+    // 金属・壊れかけのバットを持っている間は、木のバットを隠す
+    private void UpdateWoodBatVisual()
+    {
+        if (woodBatObject == null) return;
+
+        bool hasOtherBat = hasMetalBat || hasBrokenBat;
+        woodBatObject.SetActive(!hasOtherBat);
+    }
 
     private Animator Anim
 
