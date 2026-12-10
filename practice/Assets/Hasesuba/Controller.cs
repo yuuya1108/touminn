@@ -463,6 +463,9 @@ public class Controller : MonoBehaviour
         else
             jumpHorizontalspeed = 0f;
 
+        // ★追加 miyata：ジャンプした瞬間に接地判定を解除する
+        isGrounded = false;
+
         rb.linearVelocity = new Vector2(
             jumpHorizontalspeed,
             20f
@@ -756,11 +759,14 @@ public class Controller : MonoBehaviour
                 enemyKnockback.StopKnockback();
             }
         }
-        if (collision.gameObject.CompareTag("Ground"))
+        // ★変更 miyata：通常の地面だけでなく、ゾンビの頭も接地面として判定する
+        if (IsGroundOrZombie(collision))
         {
             foreach (ContactPoint2D contact in collision.contacts)
             {
-                if (contact.normal.y > 0.5f)
+                // ★変更 miyata：上向きにジャンプ中は接地扱いにしない
+                if (contact.normal.y > 0.5f &&
+                    rb.linearVelocity.y <= 0.1f)
                 {
                     isGrounded = true;
 
@@ -770,6 +776,7 @@ public class Controller : MonoBehaviour
                 }
             }
         }
+
         foreach (ContactPoint2D contact in collision.contacts)
         {
             //側面にぶつかった場合
@@ -787,31 +794,51 @@ public class Controller : MonoBehaviour
         }
     }
 
-    void OnCollisionExit2D(Collision2D collision)
+    // ★追加 miyata：ゾンビの頭の上に乗っている間も接地判定を維持する
+    private void OnCollisionStay2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Ground"))
-            isGrounded = false;
-
-        //ノックバック硬直
-        if (collision.gameObject.CompareTag("Ground"))
-
+        if (IsGroundOrZombie(collision))
         {
-
-            isGrounded = false;
-
-            // ノックバック中に地面から離れたことを記録
-
-            if (isKnockback)
-
+            foreach (ContactPoint2D contact in collision.contacts)
             {
-
-                hasLeftGround = true;
-
+                // 上向きに飛んでいる間は接地扱いにしない
+                if (contact.normal.y > 0.5f &&
+                    rb.linearVelocity.y <= 0.1f)
+                {
+                    isGrounded = true;
+                }
             }
-
         }
     }
 
+    // ★追加 miyata：Groundタグの地面とゾンビの両方を接地面として扱う
+    private bool IsGroundOrZombie(Collision2D collision)
+    {
+        // 通常の地面
+        if (collision.gameObject.CompareTag("Ground"))
+            return true;
+
+        // ゾンビ本体、またはZombieMovementが付いている親オブジェクト
+        if (collision.gameObject.GetComponentInParent<ZombieMovement>() != null)
+            return true;
+
+        return false;
+    }
+
+    // ★変更 miyata：地面またはゾンビから離れたときに接地判定を解除する
+    void OnCollisionExit2D(Collision2D collision)
+    {
+        if (IsGroundOrZombie(collision))
+        {
+            isGrounded = false;
+
+            // ノックバック中に接地面から離れたことを記録
+            if (isKnockback)
+            {
+                hasLeftGround = true;
+            }
+        }
+    }
     // =========================
     // ★追加：ゴール接触判定
     // =========================
