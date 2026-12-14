@@ -41,7 +41,7 @@ public class TitleManager : MonoBehaviour
         // •‚­‚È‚é‚Ü‚Å‘Ò‚Â
         yield return FadeToBlack();
 
-        SceneManager.LoadScene("Main Scene");
+        SceneManager.LoadScene("exp Scene");
     }
 
     private IEnumerator FadeToBlack()
@@ -98,6 +98,6 @@ public class TitleManager : MonoBehaviour
         // •‚­‚È‚é‚Ü‚Å‘Ò‚Â
         yield return FadeToBlack();
 
-        SceneManager.LoadScene("Tutrial Scene");
+        SceneManager.LoadScene("Tutrial exp Scene");
     }
 }

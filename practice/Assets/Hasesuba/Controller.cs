@@ -917,7 +917,6 @@ public class Controller : MonoBehaviour
         {
             yield return new WaitForSeconds(3f);
 
-            //Åöí«â¡
             if (isGoal) yield break;
 
             float spawnX;

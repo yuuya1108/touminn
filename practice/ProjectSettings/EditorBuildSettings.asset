@@ -9,8 +9,14 @@ EditorBuildSettings:
     path: Assets/Scenes/Title Scene.unity
     guid: 717a5ca46a12d42458f0a2ab97175fc9
   - enabled: 1
+    path: Assets/Scenes/exp Scene.unity
+    guid: ad825e07e6667e64bb77011db1112938
+  - enabled: 1
     path: Assets/Scenes/Main Scene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
+  - enabled: 1
+    path: Assets/Scenes/tutrial exp Scene.unity
+    guid: ff8e7a1b58f6d7f4a93f92e5123ab0f2
   - enabled: 1
     path: Assets/Scenes/Tutrial Scene.unity
     guid: 8c20c6574258dbd4fadf7dfc229171b4
