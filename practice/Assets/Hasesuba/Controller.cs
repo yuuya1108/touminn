@@ -609,6 +609,13 @@ public class Controller : MonoBehaviour
 
     }
 
+    void LateUpdate()
+    {
+        // ‹ó’†‚©’nã‚©‚ğ Animator ‚É“`‚¦‚é
+        if (animator != null)
+            animator.SetBool("isGrounded", isGrounded);
+    }
+
     // =========================
     // •¨—ˆ—
     // =========================
