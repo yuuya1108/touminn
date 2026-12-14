@@ -20,6 +20,8 @@ public class WoodBox : MonoBehaviour
     private SpriteRenderer spriteRenderer;
     private Collider2D boxCollider;
 
+    [Header("破壊エフェクト")]
+    [SerializeField] private ParticleSystem destroyEffect;
     void Start()
     {
         audioSource = GetComponent<AudioSource>();
@@ -67,15 +69,31 @@ public class WoodBox : MonoBehaviour
         // 木箱が壊れたとき
         if (currentHp <= 0)
         {
+            // 破壊エフェクトを再生
+            if (destroyEffect != null)
+            {
+                ParticleSystem effect = Instantiate(
+                    destroyEffect,
+                    transform.position,
+                    Quaternion.identity
+                );
+
+                effect.Play();
+
+                Destroy(effect.gameObject, 3f);
+            }
+
             if (attacker != null)
             {
                 // 壊したプレイヤーにランダムでアイテムを付与
                 attacker.GetRandomItem();
             }
+
             if (BoxDestroysound != null && audioSource != null)
             {
-                audioSource.PlayOneShot(BoxDestroysound,3F);
+                audioSource.PlayOneShot(BoxDestroysound, 3f);
             }
+
             StartCoroutine(DestroyAndRespawnRoutine());
         }
     }
