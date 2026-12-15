@@ -18619,7 +18619,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1.8618182, y: 1.8618182}
+  m_Size: {x: 0.61538464, y: 0.7692308}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -35187,7 +35187,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1907238821
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -40572,6 +40572,12 @@ MonoBehaviour:
   - bodySprite: {fileID: 21300000, guid: f6b51721f974ed24c97326e7c34aa093, type: 3}
     position: {x: 0.06, y: 0}
     angle: 14
+  - bodySprite: {fileID: 21300000, guid: 8bde94db621381248a179f54783020ae, type: 3}
+    position: {x: 0.25, y: 0.34}
+    angle: 240
+  - bodySprite: {fileID: 21300000, guid: 413bf505704cd8d408f7dc748aecebd8, type: 3}
+    position: {x: 0.05, y: 0.21}
+    angle: 20
 --- !u!1 &2060917136
 GameObject:
   m_ObjectHideFlags: 0
