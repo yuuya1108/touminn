@@ -217,7 +217,7 @@ Animator:
   m_GameObject: {fileID: 103228417}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 49b23d21243b7f144a4a023ae1923c80, type: 2}
+  m_Controller: {fileID: 9100000, guid: b012646a772b0f84ca0c9f9e76c811cd, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -29283,6 +29283,9 @@ MonoBehaviour:
   - bodySprite: {fileID: 21300000, guid: 31ea4a5ee83c90340ba9813462118103, type: 3}
     position: {x: -0.14, y: 0.28}
     angle: -15
+  - bodySprite: {fileID: 21300000, guid: adeba5c648731194a8829f1081bcb6d1, type: 3}
+    position: {x: 0.45, y: 0.6}
+    angle: 95
 --- !u!1 &1671432254
 GameObject:
   m_ObjectHideFlags: 0
@@ -35281,7 +35284,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1907238821
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -40673,6 +40676,9 @@ MonoBehaviour:
   - bodySprite: {fileID: 21300000, guid: 413bf505704cd8d408f7dc748aecebd8, type: 3}
     position: {x: 0.05, y: 0.21}
     angle: 20
+  - bodySprite: {fileID: 21300000, guid: cc406851b96d9fb428fd689ddb3678e9, type: 3}
+    position: {x: -0.45, y: 0.6}
+    angle: 280
 --- !u!1 &2009852427
 GameObject:
   m_ObjectHideFlags: 0
