@@ -620,7 +620,7 @@ MonoBehaviour:
   - {fileID: -2196035622865519434, guid: bd62e5da8f5e36643982dcba5b3622bb, type: 3}
   - {fileID: -7960818194000818557, guid: d450a3a8cdc7ea44ea50d069fb1b96b4, type: 3}
   - {fileID: -7082185642815496544, guid: bea122d21661c804aaf6113cb6ff7e55, type: 3}
-  - {fileID: -3437022533778657886, guid: dad80295531fb6949aafc7da47333b23, type: 3}
+  - {fileID: 440222544587775984, guid: b5681a4d517cc35428a2883b30dc8a50, type: 3}
   gameSceneName: Tutrial Scene
   decideSound: {fileID: 8300000, guid: 8fb6852cef2f2724b84c48df480ca1da, type: 3}
   fadeGroup: {fileID: 1548565694}
