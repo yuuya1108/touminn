@@ -88,7 +88,7 @@ public class TutorialPages : MonoBehaviour
 
         {
 
-            audioSource.PlayOneShot(decideSound,3f);
+            audioSource.PlayOneShot(decideSound,8f);
 
         }
 
