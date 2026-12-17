@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 82aa87a3cc408bb43a569781c4be5281
+guid: 5cf5b08a07cd55e49abc526a6bb154a5
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -9051630008124124124
-    second: haikei 1_0
+      213: 5736845321193220226
+    second: haikei2_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -24,7 +24,7 @@ TextureImporter:
     heightScale: 0.25
     normalMapFilter: 0
     flipGreenChannel: 0
-  isReadable: 0
+  isReadable: 1
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
@@ -100,7 +100,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: haikei 1_0
+      name: haikei2_0
       rect:
         serializedVersion: 2
         x: 0
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 424de771776226280800000000000000
-      internalID: -9051630008124124124
+      spriteID: 288651dac6e5d9f40800000000000000
+      internalID: 5736845321193220226
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      haikei 1_0: -9051630008124124124
+      haikei2_0: 5736845321193220226
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
