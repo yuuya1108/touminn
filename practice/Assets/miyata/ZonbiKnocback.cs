@@ -161,32 +161,36 @@ public class ZombieKnockback : MonoBehaviour
 
     // 地面との衝突
 
+    // ★変更 miyata：ゾンビ同士の衝突を先に判定する
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        // 地面との衝突判定
-        CheckGround(collision);
-
         // 吹っ飛び中でなければ判定しない
         if (!isKnockedBack)
+        {
+            CheckGround(collision);
             return;
+        }
 
-        // 相手がゾンビか確認
+        // ★追加 miyata：相手がゾンビか確認
         ZombieKnockback otherZombie =
             collision.gameObject.GetComponentInParent<ZombieKnockback>();
 
-        // 自分以外のゾンビに当たった場合
+        // ★追加 miyata：自分以外のゾンビに当たった場合
         if (otherZombie != null && otherZombie != this)
         {
-            // ぶつかられたゾンビだけHPを1減らす
-            otherZombie.TakeDamage(2);
+            Debug.Log("ゾンビ同士の衝突！相手のHPを1減らします");
 
-            Debug.Log("ゾンビ同士の衝突！相手のHPを1減らしました");
+            // ★変更 miyata：ぶつかられたゾンビだけHPを2減らす
+            otherZombie.TakeDamage(2);
 
             return;
         }
 
         // プレイヤーとの衝突判定
         TryHitPlayer(collision.gameObject);
+
+        // 地面との衝突判定
+        CheckGround(collision);
     }
 
     private void CheckGround(Collision2D collision)
