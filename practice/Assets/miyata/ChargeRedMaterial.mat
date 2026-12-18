@@ -33,7 +33,7 @@ Material:
   m_LightmapFlags: 2
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: 3003
+  m_CustomRenderQueue: 3006
   stringTagMap:
     RenderType: Transparent
   disabledShaderPasses:
@@ -93,7 +93,7 @@ Material:
     - _FlipbookBlending: 0
     - _FlipbookMode: 0
     - _Mode: 0
-    - _QueueOffset: 3
+    - _QueueOffset: 6
     - _SoftParticlesEnabled: 0
     - _SoftParticlesFarFadeDistance: 1
     - _SoftParticlesNearFadeDistance: 0

@@ -1,6 +1,9 @@
 using System.Collections;
+
 using System.Collections.Generic;
+
 using UnityEngine;
+
 public class bat : MonoBehaviour
 
 {
@@ -55,28 +58,6 @@ public class bat : MonoBehaviour
 
     public SpriteRenderer spriteRenderer;
 
-    public Sprite defaultSprite;
-
-    public Sprite startChargeSprite;
-
-    public Sprite normalAttackSprite;
-
-    public Sprite normalChargeSprite;
-
-    public Sprite normalRecoverySprite;
-
-    public Sprite mediumChargeSprite;
-
-    public Sprite mediumAttackSprite;
-
-    public Sprite mediumRecoverySprite;
-
-    public Sprite maxChargeSprite;
-
-    public Sprite chargedAttackSprite;
-
-    public Sprite chargedRecoverySprite;
-
     [Header("攻撃対象")]
 
     public Transform enemy;
@@ -122,55 +103,61 @@ public class bat : MonoBehaviour
     public GameObject metalBatObject;
 
     [Header("木のバットの見た目")]
+
     public GameObject woodBatObject;
 
-    // --- ★追加：壊れかけのバット設定 ---
+    [Header("壊れかけのバット")]
 
-    [Header("壊れかけのバット")] public bool hasBrokenBat = false;
+    public bool hasBrokenBat = false;
 
-    public int brokenBatDurability = 3;
+    public int brokenBatDurability = 3;          // 3回当てたら壊れる
 
-    // 3回当てたら壊れる
+    public float brokenPowerMultiplier = 0.5f;   // 威力は通常の0.5倍
 
-    public float brokenPowerMultiplier = 0.5f;
+    [Header("壊れかけのバットの見た目")]
 
-    // 威力は通常の0.5倍（弱体化）
-
-    [Header("壊れかけのバットの見た目")] public GameObject brokenBatObject;
-
-    private Sprite woodenBatSprite;
-
-    private SpriteRenderer batSpriteRenderer;
+    public GameObject brokenBatObject;
 
     public Controller controller;
 
     public AutoGuardItem shield;
-    // miyata：溜めエフェクト
-    [Header("溜めエフェクト")]
-    public ParticleSystem normalChargeEffect;
-    public ParticleSystem mediumChargeEffect;
-    public ParticleSystem maxChargeEffect;
 
-    private ParticleSystem activeChargeEffect;
+    // 溜めエフェクト用の Animator(Nomal / Weak / Mid / Max のステートを持つもの)
+
+    // Parameters: isCharging(Bool) と chargeStage(Int)
+
+    [Header("溜めエフェクト")]
+
+    public Animator chargeEffectAnimator;
 
     // miyata：バット攻撃エフェクト
+
     [Header("バット攻撃エフェクト")]
+
     public ParticleSystem normalAttackEffect;
+
     public ParticleSystem mediumAttackEffect;
+
     public ParticleSystem maxAttackEffect;
 
     [Header("金属バット攻撃エフェクト")]
+
     public ParticleSystem metalNormalAttackEffect;
+
     public ParticleSystem metalMediumAttackEffect;
+
     public ParticleSystem metalMaxAttackEffect;
-    // miyata：攻撃開始時に金属バットだったかを保存
+
+    // 攻撃開始時に金属バットだったか
+
     private bool releasedWithMetalBat = false;
-    // miyata：エフェクトの初期スケールを保存
-    private Vector3 effectOriginalScale;
+
+    // 溜め段階(0=弱 1=中 2=強)
 
     private int currentChargeStage = 0;
 
-    // miyata：攻撃時の溜め段階を保存
+    // 攻撃を離した瞬間の溜め段階
+
     private int releasedChargeStage = 0;
 
     private void Start()
@@ -182,19 +169,6 @@ public class bat : MonoBehaviour
         shield = GetComponent<AutoGuardItem>();
 
         audioSource = GetComponent<AudioSource>();
-        // miyata：通常・中・強エフェクトの初期スケールを保存
-        if (normalAttackEffect != null)
-            effectOriginalScale = normalAttackEffect.transform.localScale;
-
-        if (spriteRenderer == null)
-
-            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-
-        batSpriteRenderer = spriteRenderer;
-
-        if (batSpriteRenderer != null)
-
-            woodenBatSprite = batSpriteRenderer.sprite;
 
         // 最初は金属バットを非表示にする
 
@@ -202,39 +176,43 @@ public class bat : MonoBehaviour
 
             metalBatObject.SetActive(false);
 
+        // 溜めエフェクトの Animator が設定されていないと動かないので警告する
+
+        if (chargeEffectAnimator == null)
+
+            Debug.LogWarning(gameObject.name + "：Charge Effect Animator が空です。溜めエフェクトは動きません。");
+
+        else if (chargeEffectAnimator.runtimeAnimatorController == null)
+
+            Debug.LogWarning(gameObject.name + "：Charge Effect Animator に Controller が入っていません。");
+
     }
 
     private void Update()
 
     {
 
-        Controller myController = GetComponent<Controller>();
-        // miyata：溜め段階に応じてエフェクトを切り替える
-        UpdateChargeEffect();
-
-        if (isAttackCooldown || isAttacking)
+        if (controller == null)
 
             return;
 
-        //死ぬとアイテム削除
+        // 死亡中・復活中は溜め状態を解除する
 
-        if (controller.isDead == true)
+        if (controller.isDead || controller.isRespawning)
 
         {
 
-            BreakMetalBat();
+            isCharging = false;
 
-            BreakBrokenBat(); // ★追加：死亡時に壊れかけバットも消す
+            currentChargeTime = 0f;
 
-            shield.hasItem = false;
+            currentChargeStage = 0;
 
-            if (shield.shieldObject != null)
+            if (Anim != null)
 
-            {
+                Anim.SetBool("isCharging", false);
 
-                shield.shieldObject.SetActive(false);
-
-            }
+            SetChargeEffectAnimator(false, 0);
 
         }
 
@@ -242,17 +220,35 @@ public class bat : MonoBehaviour
 
             return;
 
-        if (myController != null &&
+        // 死ぬとアイテム削除
 
-            (myController.isItemStunned || myController.isDead || myController.isRespawning))
+        if (controller.isDead)
+
+        {
+
+            BreakMetalBat();
+
+            BreakBrokenBat();
+
+            if (shield != null)
+
+            {
+
+                shield.hasItem = false;
+
+                if (shield.shieldObject != null)
+
+                    shield.shieldObject.SetActive(false);
+
+            }
+
+        }
+
+        if (controller.isItemStunned || controller.isDead || controller.isRespawning)
 
             return;
 
-        KeyCode attackKey = player2
-
-            ? KeyCode.DownArrow
-
-            : KeyCode.S;
+        KeyCode attackKey = player2 ? KeyCode.DownArrow : KeyCode.S;
 
         KeyCode gamepadAttackKey = player2
 
@@ -260,23 +256,13 @@ public class bat : MonoBehaviour
 
             : KeyCode.Joystick1Button5;
 
-        bool keyDown =
+        bool keyDown = Input.GetKeyDown(attackKey) || Input.GetKeyDown(gamepadAttackKey);
 
-            Input.GetKeyDown(attackKey) ||
+        bool keyHeld = Input.GetKey(attackKey) || Input.GetKey(gamepadAttackKey);
 
-            Input.GetKeyDown(gamepadAttackKey);
+        bool keyUp = Input.GetKeyUp(attackKey) || Input.GetKeyUp(gamepadAttackKey);
 
-        bool keyHeld =
-
-            Input.GetKey(attackKey) ||
-
-            Input.GetKey(gamepadAttackKey);
-
-        bool keyUp =
-
-            Input.GetKeyUp(attackKey) ||
-
-            Input.GetKeyUp(gamepadAttackKey);
+        // 溜め開始
 
         if (keyDown && !isCharging)
 
@@ -290,43 +276,70 @@ public class bat : MonoBehaviour
 
                 Anim.SetBool("isCharging", true);
 
+            SetChargeEffectAnimator(true, 0);
+
         }
 
+        // 溜め中
+
         if (isCharging && keyHeld)
+
         {
+
             currentChargeTime += Time.deltaTime;
 
             if (currentChargeTime >= mediumChargeThreshold)
+
                 currentChargeStage = 1;
 
             if (currentChargeTime >= maxChargeTime)
+
                 currentChargeStage = 2;
 
+            SetChargeEffectAnimator(true, currentChargeStage);
+
             if (currentChargeTime >= autoReleaseTime)
+
             {
+
                 currentChargeTime = autoReleaseTime;
+
                 ReleaseAttack();
+
                 return;
+
             }
+
         }
 
         if (isCharging && keyUp)
+
             ReleaseAttack();
+
     }
 
-    // miyata：P1・P2それぞれの向きに合わせて攻撃方向を取得
+    // P1・P2それぞれの向きに合わせて攻撃方向を取得
+
     private float GetFacingDirection()
+
     {
+
         if (controller != null && controller.visual != null)
+
         {
+
             bool facingRight = controller.visual.localScale.x > 0f;
 
             return player2
+
                 ? (facingRight ? -1f : 1f)
+
                 : (facingRight ? 1f : -1f);
+
         }
 
         return player2 ? -1f : 1f;
+
     }
 
     private bool IsWoodBoxInRange()
@@ -377,9 +390,9 @@ public class bat : MonoBehaviour
 
             return true;
 
-        // 攻撃範囲内のゾンビを探す
-
         float direction = GetFacingDirection();
+
+        // 攻撃範囲内のゾンビ
 
         Vector2 attackCenter = new Vector2(
 
@@ -403,9 +416,7 @@ public class bat : MonoBehaviour
 
         {
 
-            ZombieKnockback zombie =
-
-                hit.GetComponent<ZombieKnockback>();
+            ZombieKnockback zombie = hit.GetComponent<ZombieKnockback>();
 
             if (zombie == null)
 
@@ -417,29 +428,21 @@ public class bat : MonoBehaviour
 
         }
 
-        // 相手プレイヤーの判定
+        // 相手プレイヤー
 
         if (enemy != null)
 
         {
 
-            float dx =
+            float dx = (enemy.position.x - transform.position.x) * direction;
 
-                (enemy.position.x - transform.position.x) * direction;
-
-            float dy = Mathf.Abs(
-
-                enemy.position.y - transform.position.y
-
-            );
+            float dy = Mathf.Abs(enemy.position.y - transform.position.y);
 
             if (dx >= 0f && dx <= attackRangeX && dy <= attackRangeY)
 
                 return true;
 
         }
-
-        // 対象がいなければfalseを返す
 
         return false;
 
@@ -450,30 +453,38 @@ public class bat : MonoBehaviour
     {
 
         isCharging = false;
-;
-        // miyata：攻撃開始時のバットの種類を保存
+
+        // 攻撃開始時のバットの種類を保存
+
         releasedWithMetalBat = hasMetalBat;
-        // miyata：攻撃を離したら溜めエフェクトを消す
-        StopChargeEffect();
+
+        // 溜めエフェクトを消す
+
+        SetChargeEffectAnimator(false, 0);
 
         if (Anim != null)
+
             Anim.SetBool("isCharging", false);
 
         currentChargeStage = 0;
 
-        // miyata：攻撃を離した瞬間の溜め段階を保存
+        // 攻撃を離した瞬間の溜め段階を保存
+
         float releasedChargeTime = currentChargeTime;
 
         if (releasedChargeTime >= maxChargeTime)
+
             releasedChargeStage = 2;
+
         else if (releasedChargeTime >= mediumChargeThreshold)
+
             releasedChargeStage = 1;
+
         else
+
             releasedChargeStage = 0;
 
         currentChargeTime = 0f;
-
-
 
         float cooldownDuration;
 
@@ -483,13 +494,9 @@ public class bat : MonoBehaviour
 
         float hitStun;
 
-        Sprite attackSprite;
-
-        Sprite recoverySprite;
-
         AudioClip attackSound;
 
-        float soundVolume = 1f;
+        float soundVolume;
 
         if (releasedChargeTime >= maxChargeTime)
 
@@ -502,10 +509,6 @@ public class bat : MonoBehaviour
             powerY = chargedPowerY;
 
             hitStun = chargedHitStun;
-
-            attackSprite = chargedAttackSprite;
-
-            recoverySprite = chargedRecoverySprite;
 
             attackSound = maxAttacksound;
 
@@ -525,13 +528,10 @@ public class bat : MonoBehaviour
 
             hitStun = mediumHitStun;
 
-            attackSprite = mediumAttackSprite;
-
-            recoverySprite = mediumRecoverySprite;
-
             attackSound = mediumAttacksound;
 
             soundVolume = 10f;
+
         }
 
         else
@@ -546,90 +546,129 @@ public class bat : MonoBehaviour
 
             hitStun = normalHitStun;
 
-            attackSprite = normalAttackSprite;
-
-            recoverySprite = normalRecoverySprite;
-
             attackSound = weakAttacksound;
 
             soundVolume = 5f;
 
         }
+
         bool hadMetalBatBeforeAttack = hasMetalBat;
+
         bool attackingWoodBox = IsWoodBoxInRange();
+
+        // 空振り
+
         if (!IsTargetInRange())
+
         {
+
             if (airAttacksound != null && audioSource != null)
+
                 audioSource.PlayOneShot(airAttacksound);
 
             if (Anim != null)
+
                 Anim.SetTrigger("attack");
 
-            // miyata：空振り時は0.2秒だけ移動をロック
+            // 空振り時は0.2秒だけ移動と攻撃をロック
+
             StartCoroutine(AttackCooldown(0.2f));
 
-            // miyata：空振り時のアニメーション硬直も0.2秒にする
             StartCoroutine(MissAttackRoutine());
 
             return;
+
         }
-        // miyata：エフェクトはAnimation Eventの2枚目で再生するため、ここでは再生しない
+
+        // エフェクトは Animation Event で再生するため、ここでは再生しない
+
         bool hit = ExecuteAttack(powerX, powerY, hitStun);
 
         if (!hit)
+
         {
+
             if (Anim != null)
+
                 Anim.SetTrigger("attack");
 
             return;
+
         }
-        if (hit && audioSource != null)
+
+        if (audioSource != null)
+
         {
+
             if (hadMetalBatBeforeAttack && !hasMetalBat)
+
             {
+
+                // 金属バットが壊れた
+
                 if (metalBatBreakSound != null)
+
                     audioSource.PlayOneShot(metalBatBreakSound);
+
             }
+
             else if (attackingWoodBox)
+
             {
+
                 if (attackSound != null)
+
                     audioSource.PlayOneShot(attackSound, soundVolume);
+
             }
+
             else if (hadMetalBatBeforeAttack)
+
             {
+
                 if (metalBatSound != null)
+
                     audioSource.PlayOneShot(metalBatSound, soundVolume);
+
             }
+
             else
+
             {
+
                 if (attackSound != null)
+
                     audioSource.PlayOneShot(attackSound, soundVolume);
+
             }
+
         }
+
         if (Anim != null)
+
             Anim.SetTrigger("attack");
 
         StartCoroutine(AttackCooldown(cooldownDuration));
 
-        StartCoroutine(
-            AttackAnimationRoutine(attackSprite, recoverySprite)
-        );
+        StartCoroutine(AttackAnimationRoutine());
+
     }
 
-    // miyata：空振り時だけ0.2秒間攻撃・移動をロック
+    // 空振り時だけ0.2秒間ロック
+
     private IEnumerator MissAttackRoutine()
+
     {
+
         isAttacking = true;
 
         yield return new WaitForSeconds(0.2f);
 
         isAttacking = false;
+
     }
-    private IEnumerator AttackAnimationRoutine(
 
-     Sprite attackSprite,
-
-     Sprite recoverySprite)
+    private IEnumerator AttackAnimationRoutine()
 
     {
 
@@ -669,209 +708,197 @@ public class bat : MonoBehaviour
 
         {
 
-            // 壊れかけのバットの吹っ飛び率を適用
-
             finalPowerX *= brokenPowerMultiplier;
 
             finalPowerY *= brokenPowerMultiplier;
 
         }
-        float playerDirection = GetFacingDirection();
-
-        if (enemy != null)
-        {
-            float dx =
-                (enemy.position.x - transform.position.x) * playerDirection;
-
-            float dy = Mathf.Abs(
-                enemy.position.y - transform.position.y
-            );
-
-            if (dx >= 0f && dx <= attackRangeX &&
-                dy <= attackRangeY)
-            {
-                Controller enemyController =
-                    enemy.GetComponent<Controller>();
-
-                if (enemyController != null)
-                {
-                    AutoGuardItem guard =
-                        enemy.GetComponent<AutoGuardItem>();
-
-                    if (guard != null &&
-                        guard.TryBlock(GetComponent<Controller>()))
-                    {
-                        Controller attackerController =
-                            GetComponent<Controller>();
-
-                        if (attackerController != null)
-                            attackerController.ApplyItemStun(1.5f);
-
-                        return false;
-                    }
-
-                    float directionX =
-                        enemy.position.x > transform.position.x ? 1f : -1f;
-
-                    enemyController.ReceiveKnockback(
-                        directionX * finalPowerX,
-                        finalPowerY,
-                        hitStunDuration
-                    );
-
-                    OnSuccessfulHit();
-                    return true;
-                }
-            }
-        }
 
         float direction = GetFacingDirection();
 
+        // ① 相手プレイヤーへの攻撃
+
+        if (enemy != null)
+
+        {
+
+            float dx = (enemy.position.x - transform.position.x) * direction;
+
+            float dy = Mathf.Abs(enemy.position.y - transform.position.y);
+
+            if (dx >= 0f && dx <= attackRangeX && dy <= attackRangeY)
+
+            {
+
+                Controller enemyController = enemy.GetComponent<Controller>();
+
+                if (enemyController != null)
+
+                {
+
+                    // シールドで防がれたら、攻撃側が硬直する
+
+                    AutoGuardItem guard = enemy.GetComponent<AutoGuardItem>();
+
+                    if (guard != null && guard.TryBlock(controller))
+
+                    {
+
+                        if (controller != null)
+
+                            controller.ApplyItemStun(1.5f);
+
+                        return false;
+
+                    }
+
+                    float directionX =
+
+                        enemy.position.x > transform.position.x ? 1f : -1f;
+
+                    enemyController.ReceiveKnockback(
+
+                        directionX * finalPowerX,
+
+                        finalPowerY,
+
+                        hitStunDuration
+
+                    );
+
+                    OnSuccessfulHit();
+
+                    return true;
+
+                }
+
+            }
+
+        }
+
+        // ② ゾンビへの攻撃(いちばん近い1体)
+
         Vector2 attackCenter = new Vector2(
+
             transform.position.x + direction * attackRangeX / 2f,
+
             transform.position.y
+
         );
 
         Collider2D[] zombieHits = Physics2D.OverlapBoxAll(
+
             attackCenter,
+
             new Vector2(attackRangeX, attackRangeY * 2f),
+
             0f
+
         );
 
         ZombieKnockback nearestZombie = null;
+
         float nearestDistance = float.MaxValue;
 
-        HashSet<ZombieKnockback> checkedZombies =
-            new HashSet<ZombieKnockback>();
+        HashSet<ZombieKnockback> checkedZombies = new HashSet<ZombieKnockback>();
 
         foreach (Collider2D hit in zombieHits)
+
         {
-            ZombieKnockback zombie =
-                hit.GetComponent<ZombieKnockback>();
+
+            ZombieKnockback zombie = hit.GetComponent<ZombieKnockback>();
 
             if (zombie == null)
+
                 zombie = hit.GetComponentInParent<ZombieKnockback>();
 
             if (zombie == null)
+
                 continue;
 
             if (!checkedZombies.Add(zombie))
+
                 continue;
 
-            float dx =
-                (zombie.transform.position.x - transform.position.x) * direction;
+            float dx = (zombie.transform.position.x - transform.position.x) * direction;
 
-            float dy = Mathf.Abs(
-                zombie.transform.position.y - transform.position.y
-            );
+            float dy = Mathf.Abs(zombie.transform.position.y - transform.position.y);
 
             if (dx < 0f || dx > attackRangeX || dy > attackRangeY)
+
                 continue;
 
             if (dx < nearestDistance)
+
             {
+
                 nearestDistance = dx;
+
                 nearestZombie = zombie;
+
             }
+
         }
 
         if (nearestZombie != null)
+
         {
+
             float directionX =
+
                 nearestZombie.transform.position.x >= transform.position.x
+
                 ? 1f : -1f;
 
             nearestZombie.GetKnockedBack(
+
                 directionX * finalPowerX,
+
                 finalPowerY,
-                GetComponent<Controller>()
+
+                controller
+
             );
 
             OnSuccessfulHit();
+
             return true;
+
         }
 
-        if (enemy != null)
-        {
-            float dx =
-                (enemy.position.x - transform.position.x) * direction;
+        // ③ 木箱への攻撃
 
-            float dy = Mathf.Abs(
-                enemy.position.y - transform.position.y
-            );
+        Collider2D[] boxHits = Physics2D.OverlapBoxAll(
 
-            if (dx >= 0f && dx <= attackRangeX && dy <= attackRangeY)
-            {
-                Controller enemyController =
-                    enemy.GetComponent<Controller>();
+            attackCenter,
 
-                if (enemyController == null)
-                    return false;
-
-                AutoGuardItem guard =
-                    enemy.GetComponent<AutoGuardItem>();
-
-                if (guard != null &&
-                    guard.TryBlock(GetComponent<Controller>()))
-                {
-                    Controller attackerController =
-                        GetComponent<Controller>();
-
-                    if (attackerController != null)
-                        attackerController.ApplyItemStun(1.5f);
-
-                    return false;
-                }
-
-                float directionX =
-                    enemy.position.x > transform.position.x ? 1f : -1f;
-
-                enemyController.ReceiveKnockback(
-                    directionX * finalPowerX,
-                    finalPowerY,
-                    hitStunDuration
-                );
-
-                OnSuccessfulHit();
-                return true;
-            }
-        }
-
-        float facingDirection = GetFacingDirection();
-
-        Vector2 boxCenter = new Vector2(
-            transform.position.x + facingDirection * attackRangeX / 2f,
-            transform.position.y
-        );
-
-        Collider2D[] hits = Physics2D.OverlapBoxAll(
-            boxCenter,
             new Vector2(attackRangeX, attackRangeY * 2f),
+
             0f,
+
             LayerMask.GetMask("WoodBox")
+
         );
 
-        foreach (Collider2D hit in hits)
+        foreach (Collider2D hit in boxHits)
+
         {
+
             WoodBox box = hit.GetComponent<WoodBox>();
 
             if (box != null)
+
             {
+
                 box.TakeDamage(1, this);
+
                 return true;
+
             }
+
         }
 
         return false;
-    }
-
-    private void ResetVisual()
-
-    {
-
-        if (spriteRenderer != null && defaultSprite != null)
-
-            spriteRenderer.sprite = defaultSprite;
 
     }
 
@@ -881,17 +908,15 @@ public class bat : MonoBehaviour
 
         isAttackCooldown = true;
 
-        Controller myController = GetComponent<Controller>();
+        if (controller != null)
 
-        if (myController != null)
-
-            myController.isAttackLocked = true;
+            controller.isAttackLocked = true;
 
         yield return new WaitForSeconds(duration);
 
-        if (myController != null)
+        if (controller != null)
 
-            myController.isAttackLocked = false;
+            controller.isAttackLocked = false;
 
         isAttackCooldown = false;
 
@@ -903,31 +928,27 @@ public class bat : MonoBehaviour
 
     {
 
-        // すでに何かアイテムを持っている場合は、新しいアイテムを取得しない
-
         AutoGuardItem currentGuard = GetComponent<AutoGuardItem>();
 
         Controller currentController = GetComponent<Controller>();
 
-        // ★変更：hasBrokenBat のチェックを追加
+        // すでに何かアイテムを持っている場合は、新しいアイテムを取得しない
 
         if (hasMetalBat ||
 
-        hasBrokenBat ||
+            hasBrokenBat ||
 
-        (currentGuard != null && currentGuard.hasItem) ||
+            (currentGuard != null && currentGuard.hasItem) ||
 
-        (currentController != null && currentController.hasSpeedUpItem))
+            (currentController != null && currentController.hasSpeedUpItem))
 
         {
-
-            Debug.Log("すでにアイテムを持っているため、新しいアイテムは取得できません。");
 
             return;
 
         }
 
-        // ★変更：0～4の5種類からランダム選択
+        // 0～4の5種類からランダム選択
 
         int itemNumber = Random.Range(0, 5);
 
@@ -940,8 +961,6 @@ public class bat : MonoBehaviour
                 // 金属バット
 
                 EquipMetalBat();
-
-                Debug.Log("金属バットを入手！");
 
                 break;
 
@@ -961,8 +980,6 @@ public class bat : MonoBehaviour
 
                         guard.shieldObject.SetActive(true);
 
-                    Debug.Log("オートガードを入手！");
-
                 }
 
                 else
@@ -981,26 +998,17 @@ public class bat : MonoBehaviour
 
                 if (controller != null)
 
-                {
-
                     controller.StartCoroutine(controller.SpeedUp());
-
-                    Debug.Log("10秒間スピードが1.3倍になりました！");
-
-                }
 
                 break;
 
             case 3:
 
-                // ★追加：壊れかけのバット
+                // 壊れかけのバット
 
                 EquipBrokenBat();
 
-                Debug.Log("壊れかけのバットを入手してしまった！");
-
                 break;
-
 
             case 4:
 
@@ -1008,21 +1016,15 @@ public class bat : MonoBehaviour
 
                 if (controller != null)
 
-                {
-
                     controller.StartCoroutine(controller.SpeedDown());
 
-                    Debug.Log("10秒間スピードが0.85倍になりました！");
-
-                }
-
                 break;
+
         }
 
     }
 
-
-    // 木箱を壊したプレイヤーが金属バットを入手
+    // 金属バットを入手
 
     public void EquipMetalBat()
 
@@ -1033,13 +1035,12 @@ public class bat : MonoBehaviour
         metalBatDurability = 3;
 
         if (metalBatObject != null)
-        metalBatObject.SetActive(true);
+
+            metalBatObject.SetActive(true);
 
         UpdateWoodBatVisual();
-        Debug.Log("金属バットを入手！見た目を表示しました。");
 
     }
-
 
     private void BreakMetalBat()
 
@@ -1053,13 +1054,11 @@ public class bat : MonoBehaviour
 
             metalBatObject.SetActive(false);
 
-        if (batSpriteRenderer != null && woodenBatSprite != null)
-        batSpriteRenderer.sprite = woodenBatSprite;
-
         UpdateWoodBatVisual();
+
     }
 
-    // --- ★追加：壊れかけのバットの処理 ---
+    // 壊れかけのバットを入手
 
     public void EquipBrokenBat()
 
@@ -1067,42 +1066,37 @@ public class bat : MonoBehaviour
 
         hasBrokenBat = true;
 
-        brokenBatDurability = 3; // 3回で壊れる
+        brokenBatDurability = 3;
 
         if (brokenBatObject != null)
-        brokenBatObject.SetActive(true);
+
+            brokenBatObject.SetActive(true);
 
         UpdateWoodBatVisual();
 
-        Debug.Log("壊れかけのバットを装備！見た目を表示しました。");
-
     }
 
-    // 壊れかけのバットを消す処理
     private void BreakBrokenBat()
+
     {
+
         hasBrokenBat = false;
 
         brokenBatDurability = 1;
 
         if (brokenBatObject != null)
+
             brokenBatObject.SetActive(false);
 
-        if (batSpriteRenderer != null && woodenBatSprite != null)
-        batSpriteRenderer.sprite = woodenBatSprite;
-
         UpdateWoodBatVisual();
+
     }
 
-    // --------------------------------------
-
-    // 敵に攻撃が命中したときだけ耐久値を減らす
+    // 攻撃が命中したときだけ耐久値を減らす
 
     public void OnSuccessfulHit()
 
     {
-
-        // 金属バットの耐久減少
 
         if (hasMetalBat)
 
@@ -1110,23 +1104,17 @@ public class bat : MonoBehaviour
 
             metalBatDurability--;
 
-            Debug.Log("金属バット残り耐久：" + metalBatDurability);
-
             if (metalBatDurability <= 0)
 
                 BreakMetalBat();
 
         }
 
-        // ★追加：壊れかけのバットの耐久減少
-
         if (hasBrokenBat)
 
         {
 
             brokenBatDurability--;
-
-            Debug.Log("壊れかけのバット残り耐久：" + brokenBatDurability);
 
             if (brokenBatDurability <= 0)
 
@@ -1135,132 +1123,137 @@ public class bat : MonoBehaviour
         }
 
     }
-    // miyata：装備中のバットと溜め段階に応じて攻撃エフェクトを再生
+
+    // 装備中のバットと溜め段階に応じて攻撃エフェクトを再生(Animation Event から呼ぶ)
+
     public void PlayBatAttackEffectFromAnimationEvent()
+
     {
+
         float direction = GetFacingDirection();
 
         ParticleSystem selectedEffect;
 
-        // miyata：攻撃開始時に金属バットだった場合は金属用エフェクトを再生
         if (releasedWithMetalBat)
+
         {
+
             if (releasedChargeStage >= 2)
+
                 selectedEffect = metalMaxAttackEffect;
+
             else if (releasedChargeStage >= 1)
+
                 selectedEffect = metalMediumAttackEffect;
+
             else
+
                 selectedEffect = metalNormalAttackEffect;
+
         }
+
         else
+
         {
-            // miyata：通常バット用エフェクトを選択
+
             if (releasedChargeStage >= 2)
+
                 selectedEffect = maxAttackEffect;
+
             else if (releasedChargeStage >= 1)
+
                 selectedEffect = mediumAttackEffect;
+
             else
+
                 selectedEffect = normalAttackEffect;
+
         }
 
         if (selectedEffect == null)
+
         {
+
             Debug.LogWarning("miyata：選択された攻撃エフェクトが設定されていません！");
+
             return;
+
         }
 
-        // miyata：画像だけを左右反転
+        // 画像だけを左右反転
+
         Vector3 effectScale = selectedEffect.transform.localScale;
+
         effectScale.x = Mathf.Abs(effectScale.x) * direction;
+
         selectedEffect.transform.localScale = effectScale;
 
-        // miyata：選択したエフェクトを再生
         selectedEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
         selectedEffect.Play(false);
 
-        Debug.Log("miyata：攻撃エフェクト再生！");
     }
 
-    // miyata：3枚目のAnimation Eventから全攻撃エフェクトを停止
+    // 3枚目の Animation Event から全攻撃エフェクトを停止
+
     public void StopBatAttackEffectFromAnimationEvent()
+
     {
-        // miyata：通常バット用エフェクトを停止
-        if (normalAttackEffect != null)
-            normalAttackEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
-        if (mediumAttackEffect != null)
-            mediumAttackEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        StopEffect(normalAttackEffect);
 
-        if (maxAttackEffect != null)
-            maxAttackEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        StopEffect(mediumAttackEffect);
 
-        // miyata：金属バット用エフェクトも停止
-        if (metalNormalAttackEffect != null)
-            metalNormalAttackEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        StopEffect(maxAttackEffect);
 
-        if (metalMediumAttackEffect != null)
-            metalMediumAttackEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        StopEffect(metalNormalAttackEffect);
 
-        if (metalMaxAttackEffect != null)
-            metalMaxAttackEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        StopEffect(metalMediumAttackEffect);
 
-        Debug.Log("miyata：全攻撃エフェクト停止！");
+        StopEffect(metalMaxAttackEffect);
+
     }
 
-    // miyata：溜め段階に応じたエフェクトを再生
-    private void UpdateChargeEffect()
+    private void StopEffect(ParticleSystem effect)
+
     {
-        if (!isCharging)
-        {
-            StopChargeEffect();
-            return;
-        }
 
-        ParticleSystem targetEffect;
+        if (effect != null)
 
-        if (currentChargeStage >= 2)
-            targetEffect = maxChargeEffect;
-        else if (currentChargeStage >= 1)
-            targetEffect = mediumChargeEffect;
-        else
-            targetEffect = normalChargeEffect;
+            effect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
-        if (targetEffect == null)
-            return;
-
-        if (activeChargeEffect == targetEffect &&
-            targetEffect.isPlaying)
-            return;
-
-        StopChargeEffect();
-
-        activeChargeEffect = targetEffect;
-        activeChargeEffect.Play(true);
     }
 
-    // miyata：すべての溜めエフェクトを停止
-    private void StopChargeEffect()
+    // 溜めエフェクト用 Animator に、溜め中かどうかと段階を伝える
+
+    private void SetChargeEffectAnimator(bool charging, int stage)
+
     {
-        if (normalChargeEffect != null)
-            normalChargeEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
-        if (mediumChargeEffect != null)
-            mediumChargeEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        if (chargeEffectAnimator == null)
 
-        if (maxChargeEffect != null)
-            maxChargeEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            return;
 
-        activeChargeEffect = null;
+        chargeEffectAnimator.SetBool("isCharging", charging);
+
+        chargeEffectAnimator.SetInteger("chargeStage", stage);
+
     }
-
 
     // 金属・壊れかけのバットを持っている間は、木のバットを隠す
+
     private void UpdateWoodBatVisual()
+
     {
-        if (woodBatObject == null) return;
+
+        if (woodBatObject == null)
+
+            return;
 
         bool hasOtherBat = hasMetalBat || hasBrokenBat;
+
         woodBatObject.SetActive(!hasOtherBat);
+
     }
 
     private Animator Anim
@@ -1273,16 +1266,12 @@ public class bat : MonoBehaviour
 
             return controller != null
 
-            ? controller.animator
+                ? controller.animator
 
-            : null;
+                : null;
 
         }
 
     }
 
 }
-
-
-
-
