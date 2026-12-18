@@ -6866,6 +6866,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   goalText: {fileID: 0}
+  controlScripts:
+  - {fileID: 240772896}
+  startDelaySeconds: 60
+  expandSpeedPerSecond: 4.3
+  maxWidth: 132
 --- !u!4 &548573665
 Transform:
   m_ObjectHideFlags: 0
@@ -42673,6 +42678,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   goalText: {fileID: 0}
+  controlScripts:
+  - {fileID: 363107552}
+  startDelaySeconds: 60
+  expandSpeedPerSecond: 4.3
+  maxWidth: 133
 --- !u!4 &1282914360
 Transform:
   m_ObjectHideFlags: 0
@@ -42814,6 +42824,7 @@ MonoBehaviour:
   sandSpeed: 1.5
   gravity: 0.8
   horizontalSpread: 0.8
+  clearSandOnGoal: 0
 --- !u!1 &1302646306
 GameObject:
   m_ObjectHideFlags: 0

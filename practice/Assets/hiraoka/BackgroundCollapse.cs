@@ -8,6 +8,7 @@ public class BackgroundCollapse : MonoBehaviour
     public float updateInterval = 0.05f;
     public int particleSize = 3;
     public float randomAmount = 0.08f;
+
     [Header("崩壊開始までの待ち時間")]
     public float startDelay = 60f;
 
@@ -17,27 +18,25 @@ public class BackgroundCollapse : MonoBehaviour
     public float sandSpeed = 1.5f;
     public float gravity = 0.8f;
     public float horizontalSpread = 0.8f;
+    public bool clearSandOnGoal = false;
 
     private SpriteRenderer sr;
     private Texture2D damagedTexture;
     private Color[] originalPixels;
-
     private ParticleSystem sandParticles;
-
     private int width;
     private int height;
-
     private float elapsedTime;
+
+    private Coroutine collapseCoroutine;
+    private bool isStopped = false;
 
     void Start()
     {
         sr = GetComponent<SpriteRenderer>();
-
         Texture2D original = sr.sprite.texture;
-
         width = original.width;
         height = original.height;
-
         originalPixels = original.GetPixels();
 
         damagedTexture = new Texture2D(
@@ -45,7 +44,6 @@ public class BackgroundCollapse : MonoBehaviour
             TextureFormat.RGBA32,
             false
         );
-
         damagedTexture.filterMode = FilterMode.Point;
         damagedTexture.SetPixels(originalPixels);
         damagedTexture.Apply();
@@ -56,24 +54,44 @@ public class BackgroundCollapse : MonoBehaviour
             sr.sprite.pivot / new Vector2(width, height),
             sr.sprite.pixelsPerUnit
         );
-
         sr.sprite = newSprite;
 
         CreateSandParticles();
+        collapseCoroutine = StartCoroutine(Collapse());
+    }
 
-        StartCoroutine(Collapse());
+    void Update()
+    {
+        if (!isStopped && (GoalContoroller.IsGoal || goalContoroller.IsGoal))
+        {
+            StopCollapse();
+        }
+    }
+
+    public void StopCollapse()
+    {
+        if (isStopped) return;
+        isStopped = true;
+
+        if (collapseCoroutine != null)
+        {
+            StopCoroutine(collapseCoroutine);
+            collapseCoroutine = null;
+        }
+
+        if (sandParticles != null && clearSandOnGoal)
+        {
+            sandParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
     }
 
     void CreateSandParticles()
     {
         GameObject sandObject = new GameObject("SandParticles");
-
         sandParticles = sandObject.AddComponent<ParticleSystem>();
-
         sandObject.transform.position = Vector3.zero;
 
         var main = sandParticles.main;
-
         main.loop = false;
         main.playOnAwake = false;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
@@ -89,14 +107,11 @@ public class BackgroundCollapse : MonoBehaviour
         var shape = sandParticles.shape;
         shape.enabled = false;
 
-        var renderer =
-            sandObject.GetComponent<ParticleSystemRenderer>();
-
+        var renderer = sandObject.GetComponent<ParticleSystemRenderer>();
         renderer.sortingLayerID = sr.sortingLayerID;
         renderer.sortingOrder = sr.sortingOrder + 1;
 
         Shader shader = Shader.Find("Sprites/Default");
-
         if (shader != null)
         {
             renderer.material = new Material(shader);
@@ -110,13 +125,10 @@ public class BackgroundCollapse : MonoBehaviour
         // 崩壊開始まで待機
         yield return new WaitForSeconds(startDelay);
 
-        while (elapsedTime < collapseDuration)
+        while (elapsedTime < collapseDuration && !isStopped && !GoalContoroller.IsGoal && !goalContoroller.IsGoal)
         {
             elapsedTime += updateInterval;
-
-            float progress = Mathf.Clamp01(
-                elapsedTime / collapseDuration
-            );
+            float progress = Mathf.Clamp01(elapsedTime / collapseDuration);
 
             // 左右から中央へ進む崩壊ライン
             float collapseLine = progress * 0.5f;
@@ -126,16 +138,8 @@ public class BackgroundCollapse : MonoBehaviour
                 for (int x = 0; x < width; x += particleSize)
                 {
                     float normalizedX = (float)x / width;
-
-                    float distance = Mathf.Min(
-                        normalizedX,
-                        1f - normalizedX
-                    );
-
-                    float noise = Random.Range(
-                        -randomAmount,
-                        randomAmount
-                    );
+                    float distance = Mathf.Min(normalizedX, 1f - normalizedX);
+                    float noise = Random.Range(-randomAmount, randomAmount);
 
                     if (distance < collapseLine + noise)
                     {
@@ -155,14 +159,9 @@ public class BackgroundCollapse : MonoBehaviour
                             {
                                 int pixelX = x + px;
                                 int pixelY = y + py;
-
                                 if (pixelX < width && pixelY < height)
                                 {
-                                    damagedTexture.SetPixel(
-                                        pixelX,
-                                        pixelY,
-                                        Color.clear
-                                    );
+                                    damagedTexture.SetPixel(pixelX, pixelY, Color.clear);
                                 }
                             }
                         }
@@ -171,7 +170,6 @@ public class BackgroundCollapse : MonoBehaviour
             }
 
             damagedTexture.Apply();
-
             yield return new WaitForSeconds(updateInterval);
         }
     }
@@ -186,12 +184,9 @@ public class BackgroundCollapse : MonoBehaviour
             (y + particleSize * 0.5f - sr.sprite.pivot.y) / ppu,
             0f
         );
-
-        Vector3 worldPosition =
-            transform.TransformPoint(localPosition);
+        Vector3 worldPosition = transform.TransformPoint(localPosition);
 
         ParticleSystem.EmitParams emit = new ParticleSystem.EmitParams();
-
         emit.position = worldPosition;
         emit.startColor = color;
         emit.startSize = sandSize * Random.Range(0.6f, 1.4f);
@@ -207,3 +202,4 @@ public class BackgroundCollapse : MonoBehaviour
         sandParticles.Emit(emit, 1);
     }
 }
+
