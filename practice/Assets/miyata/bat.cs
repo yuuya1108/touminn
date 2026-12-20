@@ -933,19 +933,13 @@ public class bat : MonoBehaviour
         Controller currentController = GetComponent<Controller>();
 
         // すでに何かアイテムを持っている場合は、新しいアイテムを取得しない
-
         if (hasMetalBat ||
-
             hasBrokenBat ||
-
             (currentGuard != null && currentGuard.hasItem) ||
-
-            (currentController != null && currentController.hasSpeedUpItem))
-
+            (currentController != null && currentController.hasSpeedUpItem) ||
+            (currentController != null && currentController.hasSpeedDownItem))
         {
-
             return;
-
         }
 
         // 0～4の5種類からランダム選択
