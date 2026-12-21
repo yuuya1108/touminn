@@ -45,6 +45,10 @@ public class EnemyTouchDamage : MonoBehaviour
 
     // 攻撃する方向（右なら1、左なら-1）
     private int attackDirection = 1;
+    [Header("ゾンビ攻撃サウンド")]
+    public AudioClip attackHitSound;
+    private AudioSource audioSource;
+
 
     // ZombieMovementなどから攻撃中かどうかを確認できるようにする
     public bool IsAttacking
@@ -54,10 +58,16 @@ public class EnemyTouchDamage : MonoBehaviour
 
     private void Awake()
     {
-        // 親オブジェクトから必要なコンポーネントを取得する
         zombieKnockback = GetComponentInParent<ZombieKnockback>();
         zombieRb = GetComponentInParent<Rigidbody2D>();
         animator = GetComponentInParent<Animator>();
+
+        // miyata：攻撃音用のAudioSourceを取得
+        audioSource = GetComponentInParent<AudioSource>();
+
+        // miyata：なければ追加
+        if (audioSource == null)
+            audioSource = gameObject.AddComponent<AudioSource>();
     }
 
     private void Update()
@@ -223,10 +233,8 @@ public class EnemyTouchDamage : MonoBehaviour
         return nearest;
     }
 
-    // 実際にプレイヤーへ攻撃判定を出す処理
     private void AttackPlayer()
     {
-        // ゾンビの位置を基準に、攻撃する方向へ判定位置をずらす
         Vector2 attackPosition =
             (Vector2)transform.position +
             new Vector2(
@@ -234,40 +242,44 @@ public class EnemyTouchDamage : MonoBehaviour
                 attackOffsetY
             );
 
-        // 指定した位置と半径にいるColliderをすべて取得する
         Collider2D[] hits = Physics2D.OverlapCircleAll(
             attackPosition,
             attackRadius
         );
 
+        // miyata：今回の攻撃で命中したか
+        bool hitPlayer = false;
+
         foreach (Collider2D hit in hits)
         {
-            // ColliderからControllerを取得する
             Controller player = hit.GetComponent<Controller>();
 
-            // Collider自身にない場合は親オブジェクトから取得する
             if (player == null)
-            {
                 player = hit.GetComponentInParent<Controller>();
-            }
 
-            // プレイヤーではないColliderなら処理を飛ばす
             if (player == null)
-            {
                 continue;
-            }
 
-            // プレイヤーがいる方向に吹っ飛ばす向きを決める
             float direction =
                 hit.transform.position.x >= transform.position.x
                 ? 1f : -1f;
 
-            // プレイヤーにノックバックを与える
             player.ReceiveKnockback(
                 direction * knockbackX,
                 knockbackY,
                 hitStunDuration
             );
+
+            // miyata：命中を記録
+            hitPlayer = true;
+        }
+
+        // miyata：命中した場合だけ攻撃音を再生
+        if (hitPlayer &&
+            attackHitSound != null &&
+            audioSource != null)
+        {
+            audioSource.PlayOneShot(attackHitSound);
         }
     }
 

@@ -561,6 +561,8 @@ MonoBehaviour:
   airAttacksound: {fileID: 8300000, guid: 7b33a11128dd219468c39d5073e5f66c, type: 3}
   metalBatSound: {fileID: 8300000, guid: 97da1fad12900a049abdb79fbc355424, type: 3}
   metalBatBreakSound: {fileID: 8300000, guid: 2f942b9fe6d07fd4cb870e1e0cff4505, type: 3}
+  mediumChargeCompleteSound: {fileID: 0}
+  maxChargeCompleteSound: {fileID: 0}
   hasMetalBat: 0
   metalBatDurability: 3
   metalPowerMultiplier: 1.2
@@ -1289,6 +1291,8 @@ MonoBehaviour:
   airAttacksound: {fileID: 8300000, guid: 7b33a11128dd219468c39d5073e5f66c, type: 3}
   metalBatSound: {fileID: 8300000, guid: 97da1fad12900a049abdb79fbc355424, type: 3}
   metalBatBreakSound: {fileID: 8300000, guid: 2f942b9fe6d07fd4cb870e1e0cff4505, type: 3}
+  mediumChargeCompleteSound: {fileID: 0}
+  maxChargeCompleteSound: {fileID: 0}
   hasMetalBat: 0
   metalBatDurability: 3
   metalPowerMultiplier: 1.2
@@ -79214,6 +79218,7 @@ MonoBehaviour:
   attackRadius: 1.2
   attackOffsetX: 0.8
   attackOffsetY: 0
+  attackHitSound: {fileID: 0}
 --- !u!61 &1813321729
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -89284,7 +89289,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1907238821
 MonoBehaviour:
   m_ObjectHideFlags: 0

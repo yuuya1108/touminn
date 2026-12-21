@@ -26,6 +26,8 @@ public class ZombieKnockback : MonoBehaviour
     public Vector2 playerHitboxSize = new Vector2(1.5f, 2f);
     public Vector2 playerHitboxOffset = Vector2.zero;
 
+    // miyata：吹っ飛び中にダメージを与えたゾンビを記録
+    private HashSet<int> hitZombies = new HashSet<int>();
     [Header("ゾンビHP")]
     public int maxHP = 2;
     private int currentHP = 2;
@@ -44,18 +46,21 @@ public class ZombieKnockback : MonoBehaviour
 
     // ゾンビが吹っ飛ばされたとき
     public void GetKnockedBack(
-        float powerX,
-        float powerY,
-        Controller attacker)
+       float powerX,
+       float powerY,
+       Controller attacker)
     {
         isKnockedBack = true;
         playerHitCount = 0;
         hitPlayers.Clear();
+
+        // miyata：ゾンビへの命中記録もリセット
+        hitZombies.Clear();
+
         if (rb == null) return;
 
         ZombieMovement movement = GetComponent<ZombieMovement>();
 
-        // 地面から出ている間は吹っ飛ばさない
         if (movement != null && movement.IsRising())
             return;
 
@@ -68,7 +73,6 @@ public class ZombieKnockback : MonoBehaviour
 
         if (attacker != null)
         {
-            // P1とP2でflipXの意味が逆なので分ける
             if (!attacker.player2)
             {
                 attackerFacingDirection =
@@ -80,7 +84,7 @@ public class ZombieKnockback : MonoBehaviour
                     attacker.spriteRenderer.flipX ? 1 : -1;
             }
         }
-        // バットで受けた攻撃力を保存
+
         receivedPowerX = Mathf.Abs(powerX);
         receivedPowerY = powerY;
 
@@ -158,39 +162,67 @@ public class ZombieKnockback : MonoBehaviour
     }
 
 
-
-    // 地面との衝突
-
-    // ★変更 miyata：ゾンビ同士の衝突を先に判定する
+    // miyata：ゾンビ同士の衝突判定
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        // 吹っ飛び中でなければ判定しない
         if (!isKnockedBack)
         {
             CheckGround(collision);
             return;
         }
 
-        // ★追加 miyata：相手がゾンビか確認
-        ZombieKnockback otherZombie =
-            collision.gameObject.GetComponentInParent<ZombieKnockback>();
-
-        // ★追加 miyata：自分以外のゾンビに当たった場合
-        if (otherZombie != null && otherZombie != this)
-        {
-            Debug.Log("ゾンビ同士の衝突！相手のHPを1減らします");
-
-            // ★変更 miyata：ぶつかられたゾンビだけHPを2減らす
-            otherZombie.TakeDamage(2);
-
+        // miyata：相手ゾンビへの攻撃判定
+        if (TryHitZombie(collision.gameObject))
             return;
-        }
 
         // プレイヤーとの衝突判定
         TryHitPlayer(collision.gameObject);
 
         // 地面との衝突判定
         CheckGround(collision);
+    }
+    // miyata：吹っ飛んだゾンビが別のゾンビに当たったとき
+    private bool TryHitZombie(GameObject otherObject)
+    {
+        if (!isKnockedBack)
+            return false;
+
+        ZombieKnockback otherZombie =
+            otherObject.GetComponent<ZombieKnockback>();
+
+        if (otherZombie == null)
+        {
+            otherZombie =
+                otherObject.GetComponentInParent<ZombieKnockback>();
+        }
+
+        // 自分自身やゾンビ以外なら無視
+        if (otherZombie == null || otherZombie == this)
+            return false;
+
+        int zombieID = otherZombie.gameObject.GetInstanceID();
+
+        // 同じゾンビには一度だけダメージ
+        if (hitZombies.Contains(zombieID))
+            return true;
+
+        // miyata：命中したゾンビを記録
+        hitZombies.Add(zombieID);
+
+        Debug.Log("吹っ飛んだゾンビが別のゾンビに命中！");
+
+        // 相手のゾンビだけHPを2減らす
+        otherZombie.TakeDamage(2);
+
+        return true;
+    }
+    // miyata：すでに接触しているゾンビにもダメージを与える
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        if (!isKnockedBack)
+            return;
+
+        TryHitZombie(collision.gameObject);
     }
 
     private void CheckGround(Collision2D collision)

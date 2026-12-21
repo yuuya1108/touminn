@@ -89,7 +89,12 @@ public class bat : MonoBehaviour
     public AudioClip metalBatSound;
 
     public AudioClip metalBatBreakSound;
-
+    // miyata：溜め完了サウンド
+    [Header("溜め完了サウンド")]
+    // miyata：溜め完了音専用AudioSource
+    private AudioSource chargeAudioSource;
+    public AudioClip mediumChargeCompleteSound;
+    public AudioClip maxChargeCompleteSound;
     [Header("金属バット")]
 
     public bool hasMetalBat = false;
@@ -169,7 +174,12 @@ public class bat : MonoBehaviour
         shield = GetComponent<AutoGuardItem>();
 
         audioSource = GetComponent<AudioSource>();
-
+        // miyata：溜め完了音専用AudioSourceを作成
+        chargeAudioSource = gameObject.AddComponent<AudioSource>();
+        chargeAudioSource.playOnAwake = false;
+        chargeAudioSource.loop = false;
+        chargeAudioSource.volume = 1f;
+        chargeAudioSource.spatialBlend = 0f;
         // 最初は金属バットを非表示にする
 
         if (metalBatObject != null)
@@ -280,41 +290,48 @@ public class bat : MonoBehaviour
 
         }
 
-        // 溜め中
-
         if (isCharging && keyHeld)
-
         {
-
             currentChargeTime += Time.deltaTime;
 
-            if (currentChargeTime >= mediumChargeThreshold)
-
+            // miyata：中溜め完了時に1回だけ音とアニメーションを切り替える
+            if (currentChargeTime >= mediumChargeThreshold &&
+                currentChargeStage == 0)
+            {
                 currentChargeStage = 1;
 
-            if (currentChargeTime >= maxChargeTime)
+                if (mediumChargeCompleteSound != null &&
+                    chargeAudioSource != null)
+                {
+                    chargeAudioSource.PlayOneShot(mediumChargeCompleteSound);
+                }
 
-                currentChargeStage = 2;
-
-            SetChargeEffectAnimator(true, currentChargeStage);
-
-            if (currentChargeTime >= autoReleaseTime)
-
-            {
-
-                currentChargeTime = autoReleaseTime;
-
-                ReleaseAttack();
-
-                return;
-
+                SetChargeEffectAnimator(true, 1);
             }
 
+            // miyata：強溜め完了時に1回だけ音とアニメーションを切り替える
+            if (currentChargeTime >= maxChargeTime &&
+                currentChargeStage == 1)
+            {
+                currentChargeStage = 2;
+
+                if (maxChargeCompleteSound != null &&
+                    chargeAudioSource != null)
+                {
+                    chargeAudioSource.PlayOneShot(maxChargeCompleteSound);
+                }
+
+                SetChargeEffectAnimator(true, 2);
+            }
+
+            // miyata：6秒で自動攻撃
+            if (currentChargeTime >= autoReleaseTime)
+            {
+                currentChargeTime = autoReleaseTime;
+                ReleaseAttack();
+                return;
+            }
         }
-
-        if (isCharging && keyUp)
-
-            ReleaseAttack();
 
     }
 
