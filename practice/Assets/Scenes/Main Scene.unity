@@ -6846,6 +6846,7 @@ GameObject:
   - component: {fileID: 548573664}
   - component: {fileID: 548573666}
   - component: {fileID: 548573667}
+  - component: {fileID: 548573668}
   m_Layer: 0
   m_Name: Goal
   m_TagString: Goal
@@ -6866,10 +6867,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   goalText: {fileID: 0}
+  ignorePlayer2: {fileID: 240772895}
   controlScripts:
   - {fileID: 240772896}
   startDelaySeconds: 60
-  expandSpeedPerSecond: 4.3
+  expandSpeedPerSecond: 4
   maxWidth: 132
 --- !u!4 &548573665
 Transform:
@@ -6930,7 +6932,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 20, y: 70}
+  m_Size: {x: 20, y: 200}
   m_EdgeRadius: 0
 --- !u!114 &548573667
 MonoBehaviour:
@@ -6948,6 +6950,52 @@ MonoBehaviour:
   targetPlayer: {fileID: 363107551}
   goalScene: {fileID: 102900000, guid: 393a396fee0d86e44a1f8f9e91639c1c, type: 3}
   goalSceneName: 1PGoal Scene
+--- !u!61 &548573668
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 548573662}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: -10, y: -20}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 40, y: 20}
+  m_EdgeRadius: 0
 --- !u!1 &554324817
 GameObject:
   m_ObjectHideFlags: 0
@@ -42612,6 +42660,7 @@ GameObject:
   - component: {fileID: 1282914359}
   - component: {fileID: 1282914358}
   - component: {fileID: 1282914361}
+  - component: {fileID: 1282914362}
   m_Layer: 0
   m_Name: Goal (1)
   m_TagString: Goal
@@ -42663,7 +42712,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 20, y: 70}
+  m_Size: {x: 20, y: 200}
   m_EdgeRadius: 0
 --- !u!114 &1282914359
 MonoBehaviour:
@@ -42678,10 +42727,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   goalText: {fileID: 0}
+  ignorePlayer2: {fileID: 363107551}
   controlScripts:
   - {fileID: 363107552}
   startDelaySeconds: 60
-  expandSpeedPerSecond: 4.3
+  expandSpeedPerSecond: 4
   maxWidth: 133
 --- !u!4 &1282914360
 Transform:
@@ -42714,6 +42764,52 @@ MonoBehaviour:
   targetPlayer: {fileID: 240772895}
   goalScene: {fileID: 102900000, guid: 2abefe54d2e3b7d409375c000d63beba, type: 3}
   goalSceneName: 2PGoal Scene
+--- !u!61 &1282914362
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1282914357}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 10, y: -20}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 40, y: 20}
+  m_EdgeRadius: 0
 --- !u!1 &1297615560
 GameObject:
   m_ObjectHideFlags: 0
