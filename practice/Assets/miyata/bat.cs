@@ -199,102 +199,64 @@ public class bat : MonoBehaviour
     }
 
     private void Update()
-
     {
-
         if (controller == null)
-
             return;
 
-        // 死亡中・復活中は溜め状態を解除する
-
+        // miyata：死亡中・復活中は溜め状態を解除
         if (controller.isDead || controller.isRespawning)
-
         {
-
             isCharging = false;
-
             currentChargeTime = 0f;
-
             currentChargeStage = 0;
 
             if (Anim != null)
-
                 Anim.SetBool("isCharging", false);
 
             SetChargeEffectAnimator(false, 0);
-
+            return;
         }
 
         if (isAttackCooldown || isAttacking)
-
             return;
 
-        // 死ぬとアイテム削除
-
-        if (controller.isDead)
-
-        {
-
-            BreakMetalBat();
-
-            BreakBrokenBat();
-
-            if (shield != null)
-
-            {
-
-                shield.hasItem = false;
-
-                if (shield.shieldObject != null)
-
-                    shield.shieldObject.SetActive(false);
-
-            }
-
-        }
-
-        if (controller.isItemStunned || controller.isDead || controller.isRespawning)
-
+        if (controller.isItemStunned)
             return;
 
         KeyCode attackKey = player2 ? KeyCode.DownArrow : KeyCode.S;
 
         KeyCode gamepadAttackKey = player2
-
             ? KeyCode.Joystick2Button5
-
             : KeyCode.Joystick1Button5;
 
-        bool keyDown = Input.GetKeyDown(attackKey) || Input.GetKeyDown(gamepadAttackKey);
+        bool keyDown = Input.GetKeyDown(attackKey) ||
+                       Input.GetKeyDown(gamepadAttackKey);
 
-        bool keyHeld = Input.GetKey(attackKey) || Input.GetKey(gamepadAttackKey);
+        bool keyHeld = Input.GetKey(attackKey) ||
+                       Input.GetKey(gamepadAttackKey);
 
-        bool keyUp = Input.GetKeyUp(attackKey) || Input.GetKeyUp(gamepadAttackKey);
+        bool keyUp = Input.GetKeyUp(attackKey) ||
+                     Input.GetKeyUp(gamepadAttackKey);
 
-        // 溜め開始
-
+        // miyata：溜め開始
         if (keyDown && !isCharging)
-
         {
-
             isCharging = true;
-
             currentChargeTime = 0f;
+            currentChargeStage = 0;
 
             if (Anim != null)
-
                 Anim.SetBool("isCharging", true);
 
             SetChargeEffectAnimator(true, 0);
-
         }
 
+        // miyata：溜め中
         if (isCharging && keyHeld)
         {
             currentChargeTime += Time.deltaTime;
 
-            // miyata：中溜め完了時に1回だけ音とアニメーションを切り替える
+            // miyata：中溜め完了
             if (currentChargeTime >= mediumChargeThreshold &&
                 currentChargeStage == 0)
             {
@@ -309,7 +271,7 @@ public class bat : MonoBehaviour
                 SetChargeEffectAnimator(true, 1);
             }
 
-            // miyata：強溜め完了時に1回だけ音とアニメーションを切り替える
+            // miyata：強溜め完了
             if (currentChargeTime >= maxChargeTime &&
                 currentChargeStage == 1)
             {
@@ -333,6 +295,11 @@ public class bat : MonoBehaviour
             }
         }
 
+        // miyata：ボタンを離したら攻撃
+        if (isCharging && keyUp)
+        {
+            ReleaseAttack();
+        }
     }
 
     // P1・P2それぞれの向きに合わせて攻撃方向を取得

@@ -279,7 +279,7 @@ public class EnemyTouchDamage : MonoBehaviour
             attackHitSound != null &&
             audioSource != null)
         {
-            audioSource.PlayOneShot(attackHitSound);
+            audioSource.PlayOneShot(attackHitSound,2f);
         }
     }
 

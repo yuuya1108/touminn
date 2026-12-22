@@ -561,8 +561,8 @@ MonoBehaviour:
   airAttacksound: {fileID: 8300000, guid: 7b33a11128dd219468c39d5073e5f66c, type: 3}
   metalBatSound: {fileID: 8300000, guid: 97da1fad12900a049abdb79fbc355424, type: 3}
   metalBatBreakSound: {fileID: 8300000, guid: 2f942b9fe6d07fd4cb870e1e0cff4505, type: 3}
-  mediumChargeCompleteSound: {fileID: 0}
-  maxChargeCompleteSound: {fileID: 0}
+  mediumChargeCompleteSound: {fileID: 8300000, guid: 5d58f6c701bc01340957fcf36b4d3b55, type: 3}
+  maxChargeCompleteSound: {fileID: 8300000, guid: 8d4e1cc76d0c1074a859024938cb641b, type: 3}
   hasMetalBat: 0
   metalBatDurability: 3
   metalPowerMultiplier: 1.2
@@ -79218,7 +79218,7 @@ MonoBehaviour:
   attackRadius: 1.2
   attackOffsetX: 0.8
   attackOffsetY: 0
-  attackHitSound: {fileID: 0}
+  attackHitSound: {fileID: 8300000, guid: 16952d18b97fad04cbe4a6a3f46e6e36, type: 3}
 --- !u!61 &1813321729
 BoxCollider2D:
   m_ObjectHideFlags: 0
